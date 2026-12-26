@@ -1,0 +1,9 @@
+.DS_Store
+/mahjong
+/a.out
+*.o
+*.dSYM/
+/build/
+/.env
+/.venv/
+__pycache__/
