@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <optional>
 
 using namespace std;
 constexpr int TILE_TYPES = 27;
@@ -124,8 +125,79 @@ string tileToString(int index){
     return to_string(index % 9 + 1) + suits[index / 9];
 }
 
+void printOptions(const vector<DiscardOption>& options) {
+    for (const auto& option : options) {
+        cout << "打出 " << tileToString(option.discard) << " | ";
+        if (option.winningTiles.empty()){
+            cout << " 未听牌\n";
+            continue;
+        }
+        cout << "听牌：";
+        for (int tile : option.winningTiles) {
+            cout << tileToString(tile) << " ";
+        }
+        cout << "| 剩余 " << option.remainingCount << " 张\n";
+    }
+}
+
+optional<TileCount> parseHand(const string& input) {
+    TileCount hand{};
+    int type = -1;
+    for (int i = input.size() - 1; i >= 0; i--) {
+        if (input[i] == 'w' || input[i] == 't' || input[i] == 'p') {
+            type = 2;
+            if (input[i] == 'w')
+                type = 0;
+            if (input[i] == 't')
+                type = 1;
+            continue;
+        }
+        if (type == -1)
+            return nullopt;
+        if (input[i] < '1' || input[i] > '9')
+            return nullopt;
+        hand[type * 9 + input[i] - '1']++;
+    }
+    return hand;
+}
+
+bool isValidHand(const TileCount& tiles) {
+    int sum = 0;
+    for (auto tile : tiles) {
+        sum += tile;
+        if (tile < 0 || tile > 4) return false;
+    }
+    return sum == 14;
+}
+
 int main() {
-    TileCount tiles{};
+    string input;
+    int missingSuit;
+
+    cout << "请输入手牌: ";
+    cin >> input;
+    cout << "请输入定缺花色 (0万 1条 2筒): ";
+    cin >> missingSuit;
+
+    if (missingSuit < 0 || missingSuit > 2) {
+        cout << "定缺花色错误\n";
+        return 1;
+    }
+
+    auto result = parseHand(input);
+    if (!result) {
+        cout << "手牌格式错误\n";
+        return 2;
+    }
+    TileCount tiles = *result;
+    if (!isValidHand(tiles)) {
+        cout << "手牌数量错误\n";
+        return 3;
+    }
+    auto options = getDiscardOptions(tiles, missingSuit);
+
+    sortOptions(options);
+    printOptions(options);
 
     return 0;
 }

@@ -4,17 +4,30 @@
 
 This is a personal learning project that starts with a C++ function for checking winning hands. My goal is to build a reproducible four-player Sichuan Mahjong simulator, train a model to imitate a rule-based player, and then let it learn through self-play. I'll use games the model has never seen to measure whether it actually plays better.
 
-**Current progress · Step 3 of 8, comparing discards.** The local command-line version takes a 14-tile hand and the suit to clear. It ranks legal discards, lists the winning draws for each one, and estimates how many copies remain. If you still hold tiles of the chosen suit, it lists only discards from that suit.
+**Current progress · Step 3 of 8, comparing discards.** The [command-line program](win/main.cpp) takes a 14-tile hand and the suit to clear. It ranks legal discards, lists the winning draws for each one, and estimates how many copies remain. If you still hold tiles of the chosen suit, it lists only discards from that suit.
 
-> **Version note**　The [source in this repository](win/main.cpp) includes the functions for checking wins, finding winning draws, and ranking discards. Interactive input and printed results are currently available only in the local development version.
+**Next up** is checking whether the hand already wins before suggesting a discard. After that, I plan to compare discards that leave no immediate winning draw, using the distance to a ready hand (shanten) and the draws that reduce it. Four-player simulation and model training have yet to start.
 
-**Next up** is checking whether the hand already wins before suggesting a discard. After that, I plan to compare hands that are still short of ready by counting how many steps remain (shanten) and which draws bring them closer. Four-player simulation and model training have yet to start.
+## Quick start
+
+Run this command from the project root with Make and a C++20-capable `clang++` installed.
+
+```sh
+make run
+```
+
+The prompts are in Chinese. Enter the hand first, then the suit to clear. Press Enter after each line.
+
+```text
+11123599w123789p
+1
+```
+
+Use 14 tiles with no exposed sets. Put the suit letter after each group of digits, with no spaces between groups. Choose `0` for characters (`w`, 万), `1` for bamboo (`t`, 条), or `2` for dots (`p`, 筒).
 
 ## What difference does one discard make?
 
-Each digit represents one tile. The program uses `w` for characters (万), `t` for bamboo (条), and `p` for dots (筒). In this example, you must clear bamboo before you can win.
-
-Suppose you hold `1112399w + 123789p`. Drawing `4w` completes the hand with `111w + 234w + 99w + 123p + 789p`. If you draw `5w` instead, enter `11123599w123789p` and choose `1` for bamboo. These are the two highest-ranked discards.
+Suppose you hold `1112399w + 123789p` and have chosen to clear bamboo. Drawing `4w` completes the hand with `111w + 234w + 99w + 123p + 789p`. In the example above you drew `5w` instead. These are the two highest-ranked discards.
 
 | Discard | Winning draws | Estimated copies left |
 | --- | --- | ---: |
@@ -38,9 +51,7 @@ The program ranks discards by estimated copies left, then by the number of disti
 | 7 · Head-to-head evaluation | Rotate seats across the same starting deals and compare average scores or win rates. | Planned |
 | 8 · Self-play | Learn from game outcomes and compare against the baseline on held-out games. | Planned |
 
-## Input and checks in the local development version
-
-Enter a 14-tile hand with no exposed sets. Put the suit letter after each group of digits, with no spaces between groups. Choose `0` for characters, `1` for bamboo, or `2` for dots as the suit to clear.
+## More test cases
 
 | Test | Hand | Suit to clear | Observed result |
 | --- | --- | ---: | --- |
@@ -49,12 +60,3 @@ Enter a 14-tile hand with no exposed sets. Put the suit letter after each group 
 | Invalid character | `123x456w789t12345p` | 2 | Invalid hand format |
 | Five copies of one tile | `111112345w23456t` | 2 | Invalid tile count |
 | Suit index out of range | `123456789w22345t` | 5 | Invalid suit |
-
-## Build the repository version
-
-Run these commands from the project root. The current `main()` in this repository initializes an empty hand and exits without prompting for input.
-
-```sh
-c++ -std=c++17 win/main.cpp -o mahjong
-./mahjong
-```
