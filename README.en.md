@@ -37,12 +37,13 @@ After discarding `5w`, any of three draws wins immediately, with an estimated `1
 
 The estimate subtracts only the 14 tiles held before discarding. The program has no information about previous discards or other players' exposed tiles.
 
-## What I learned
+## [Learning notes by step](docs/learning.en.md)
 
-- [Representing a hand](docs/learning.en.md#hand) · Using `std::array` and distinguishing indices, counts and references.
-- [From win checks to shanten](docs/learning.en.md#search) · Turning a yes-or-no DFS into a minimization problem with backtracking and pruning.
-- [Why undo a discard before counting?](docs/learning.en.md#discard) · Using different hand states to evaluate progress and count remaining copies.
-- [From structs to a table](docs/learning.en.md#sort) · Comparing multiple fields with `std::sort` and aligning output with `std::format`.
+| Step | Question | Topics |
+| --- | --- | --- |
+| [1 · Winning hands](docs/learning/01-win.en.md) | Can I win if I draw `4w`? | Tile counts, references, parsing, DFS and backtracking |
+| [2 · Winning draws](docs/learning/02-waits.en.md) | Take out `4w`. How do three winning draws give seven copies? | Draw enumeration, `vector` and remaining copies |
+| [3 · Discard choice](docs/learning/03-discard.en.md) | What should I discard if I draw `5w` instead? | Shanten, improving draws, sorting and formatting |
 
 ## Eight-step roadmap
 
