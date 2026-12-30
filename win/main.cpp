@@ -11,14 +11,21 @@ constexpr int TILE_TYPES = 27;
 const array<string, 3> suits = {"万", "条", "筒"};
 using TileCount = array<int, TILE_TYPES>;
 
+struct GameState {
+    TileCount visibleTiles{};
+    // 以后还可以添加牌墙、当前玩家等信息
+};
+
 struct DiscardOption { //听牌信息结构体
     int discard;
     int shanten;
     vector<int> effectiveTiles;
     int remainingCount;
 };
-int calculateShanten(TileCount tiles);
-vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten);
+int calculateShanten(TileCount tiles, int missingSuit, const TileCount& visibleTiles);
+int DPsevenPairsShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles);
+vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten, const TileCount& visibleTiles);
+bool canDiscardToTenpai(TileCount tiles, int missingSuit, TileCount visibleTiles);
 
 bool dfs(TileCount& tiles) { //刻字顺子搜索
     int index = 0;
@@ -81,10 +88,10 @@ bool canWin(const TileCount& tiles, int missingSuit) { //能否胡或自摸
     return isMissingSuitClear(tiles, missingSuit) && (isSevenPairs(tiles) || isStandardWin(tiles));
 }
 
-vector<int> getWinningTiles(TileCount tiles, int missingSuit) { //可胡牌种类
+vector<int> getWinningTiles(TileCount tiles, int missingSuit, const TileCount& visibleTiles) { //可胡牌种类
     vector<int> result;
     for (int i = 0; i < TILE_TYPES; i++) {
-        if (tiles[i] != 4) {
+        if (tiles[i] + visibleTiles[i] < 4) {
             tiles[i]++;
             if (canWin(tiles, missingSuit)) result.push_back(i);
             tiles[i]--;
@@ -93,25 +100,27 @@ vector<int> getWinningTiles(TileCount tiles, int missingSuit) { //可胡牌种�
     return result;
 }
 
-int countRemainingTiles(const TileCount& tiles, const vector<int>& remainingTiles) { //剩余有效入张
+int countRemainingTiles(const TileCount& tiles, const vector<int>& remainingTiles, const TileCount& visibleTiles) { //剩余有效入张
     int sum = 0;
     for (int index : remainingTiles) {
-        sum += 4 - tiles[index];
+        sum += 4 - tiles[index] - visibleTiles[index];
     }
     return sum;
 }
 
-vector<DiscardOption> getDiscardOptions(TileCount tiles, int missingSuit) { //打出一张牌对应的听牌信息
+vector<DiscardOption> getDiscardOptions(TileCount tiles, int missingSuit, TileCount visibleTiles) { //打出一张牌对应的听牌信息
     vector<DiscardOption> options;
     const bool cleared = isMissingSuitClear(tiles, missingSuit);
     for (int i = 0; i < TILE_TYPES; i++) {
         if (tiles[i] == 0) continue;
         if (!cleared && i / 9 != missingSuit) continue;
         tiles[i]--;
-        auto shanten = calculateShanten(tiles);
-        auto effectiveTiles = getEffectiveTiles(tiles, missingSuit, shanten);
+        visibleTiles[i]++;
+        auto shanten = calculateShanten(tiles, missingSuit, visibleTiles);
+        auto effectiveTiles = getEffectiveTiles(tiles, missingSuit, shanten, visibleTiles);
         tiles[i]++;
-        options.push_back({i, shanten, effectiveTiles, countRemainingTiles(tiles, effectiveTiles)});
+        visibleTiles[i]--;
+        options.push_back({i, shanten, effectiveTiles, countRemainingTiles(tiles, effectiveTiles, visibleTiles)});
     }
     return options;
 }
@@ -239,20 +248,80 @@ int shantenDFS(TileCount& tiles, int meld, int taatsu, int pair) {
     return minimum;
 }
 
-int calculateShanten(TileCount tiles) {
-    return min(sevenPairsShanten(tiles), shantenDFS(tiles, 0, 0, 0));
+int calculateShanten(TileCount tiles, int missingSuit, const TileCount& visibleTiles) {
+    int missingCount = 0, totalCount = 0;
+    for (int i = 0; i < TILE_TYPES; i++) {
+        totalCount += tiles[i];
+        if (i / 9 == missingSuit) {
+            missingCount += tiles[i];
+            tiles[i] = 0;
+        }
+    }
+
+    int shanten = min(DPsevenPairsShanten(tiles, missingSuit, visibleTiles), shantenDFS(tiles, 0, 0, 0));
+    int lowerBound = (totalCount == 14) ? missingCount - 1 : missingCount;
+    int result = max(shanten, lowerBound);
+
+    if (totalCount - missingCount == 13 && result == 0 && getWinningTiles(tiles, missingSuit, visibleTiles).empty()) {
+        return 1;
+    }
+
+    if (totalCount - missingCount == 14 && result == 0) {
+        if (canDiscardToTenpai(tiles, missingSuit, visibleTiles)) return 0;
+        return 1;
+    }
+    return result;
 }
 
-vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten) {
+vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten, const TileCount& visibleTiles) {
     vector<int> result;
     for (int i = 0; i < TILE_TYPES; i++) {
         if (i / 9 == missingSuit) continue;
-        if (tiles[i] == 4) continue;
+        if (tiles[i] + visibleTiles[i] >= 4) continue;
         tiles[i]++;
-        if (calculateShanten(tiles) < shanten) result.push_back(i);
+        if (calculateShanten(tiles, missingSuit, visibleTiles) < shanten) result.push_back(i);
         tiles[i]--;
     }
     return result;
+}
+
+bool canDiscardToTenpai(TileCount tiles, int missingSuit, TileCount visibleTiles) {
+    const bool cleared = isMissingSuitClear(tiles, missingSuit);
+    for (int i = 0; i < TILE_TYPES; i++) {
+        if (tiles[i] == 0) continue;
+        if (!cleared && i / 9 != missingSuit) continue;
+        tiles[i]--;
+        visibleTiles[i]++;
+        bool ready = !getWinningTiles(tiles, missingSuit, visibleTiles).empty();
+        tiles[i]++;
+        visibleTiles[i]--;
+        if (ready) return true;
+    }
+    return false;
+}
+
+int DPsevenPairsShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles) {
+    constexpr int INF = 100;
+    int dp[TILE_TYPES + 1][8];
+    for (auto& row : dp) {
+        for (int& value : row) {
+            value = INF;
+        }
+    }
+    dp[0][0] = 0;
+    for (int i = 1; i <= TILE_TYPES; i++) {
+        int x = tiles[i - 1];
+        for (int j = 0; j <= 7; j++) {
+            for (int k = 0; k <= 2 && k <= j; k++) {
+                if ((i - 1) / 9 == missingSuit && k > 0) continue;
+                int need = max(0, 2 * k - x);
+                if (need > 4 - x - visibleTiles[i - 1]) continue;
+                dp[i][j] = min(dp[i][j], dp[i - 1][j - k] + need);
+            }
+        }
+    }
+    int draws = dp[TILE_TYPES][7];
+    return draws == INF ? INF : draws - 1;
 }
 
 int main() {
@@ -275,6 +344,8 @@ int main() {
         return 2;
     }
     TileCount tiles = *result;
+    TileCount visibleTiles{};
+
     if (!isValidHand(tiles)) {
         cout << "手牌数量错误\n";
         return 3;
@@ -285,7 +356,7 @@ int main() {
         return 0;
     }
 
-    auto options = getDiscardOptions(tiles, missingSuit);
+    auto options = getDiscardOptions(tiles, missingSuit, visibleTiles);
 
     sortOptions(options);
     printOptions(options);

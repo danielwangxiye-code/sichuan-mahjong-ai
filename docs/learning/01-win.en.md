@@ -19,7 +19,7 @@ The program prints `可以胡牌` (winning hand) and exits. Here is how it gets 
 
 ## 1.1　Why store a hand as 27 counts?
 
-[Types](../../win/main.cpp#L9-L21) · [Parser](../../win/main.cpp#L148-L167)
+[Types](../../win/main.cpp#L9-L24) · [Parser](../../win/main.cpp#L157-L176)
 
 Moving from contest code to Clang on a Mac gave me a reason to learn which headers provide the library features I use. The project includes `<array>`, `<vector>`, `<optional>` and `<format>` directly. The snippets follow the source file's `using namespace std;`.
 
@@ -39,7 +39,7 @@ The index is `suit * 9 + rank - 1`. For example, `5t` goes into slot 13. In `for
 
 ## 1.2　Why parse backwards, and how do I signal a failed parse?
 
-[parseHand](../../win/main.cpp#L148-L167) · [Input checks](../../win/main.cpp#L258-L286)
+[parseHand](../../win/main.cpp#L157-L176) · [Input checks](../../win/main.cpp#L327-L357)
 
 Reading `123w456t` backwards tells me the suit before I reach its digits. A starting suit of `-1` catches a missing final suit marker in `123w456`.
 
@@ -59,7 +59,7 @@ The program then checks for exactly 14 tiles and at most four of each type. A su
 
 ## 1.3　When should a recursive function use a copy or a reference?
 
-[Pair selection](../../win/main.cpp#L49-L59) · [Recursive search](../../win/main.cpp#L23-L47) · [Seven pairs](../../win/main.cpp#L61-L69)
+[Pair selection](../../win/main.cpp#L56-L66) · [Recursive search](../../win/main.cpp#L30-L54) · [Seven pairs](../../win/main.cpp#L68-L76)
 
 | Parameter | Example | Effect |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Now `a` and `r` both read 30. The pointer follows `b`, so `*p` reads 100. Assign
 
 ## 1.4　In what order do I check the missing suit, seven pairs and a standard win?
 
-The [win check](../../win/main.cpp#L71-L82) starts with the missing suit. If any of its tiles remain, `&&` short-circuits. Otherwise, seven pairs or a standard winning hand is enough.
+The [win check](../../win/main.cpp#L78-L89) starts with the missing suit. If any of its tiles remain, `&&` short-circuits. Otherwise, seven pairs or a standard winning hand is enough.
 
 **Seven pairs** requires 14 tiles with all counts even. This project counts four identical tiles as two pairs. For example, `11224455w778899t` wins with dots as the missing suit.
 

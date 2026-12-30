@@ -2,6 +2,8 @@
 
 [项目首页](../README.md) · [English](learning.en.md) · [对照源码](../win/main.cpp)
 
+**当前进度 · 第 3 / 8 步**　[七对 DP](learning/03-discard.md#seven-pairs) 已接入弃牌分析。下次从[普通胡 DP](learning/03-discard.md#cases) 继续，研究一手没有有效进张的牌。
+
 三步都从同一副底牌出发。手里有 `1112399w123789p`，定缺条。`w` 代表万，`t` 代表条，`p` 代表筒。
 
 <a name="hand"></a>
@@ -24,6 +26,7 @@
 - [2.1　怎样枚举下一张牌？传了副本为什么还要回溯？](learning/02-waits.md#draw)
 - [2.2　为什么听 3 种牌，估算还剩 7 张？](learning/02-waits.md#count)
 - [2.3　看起来只差一张，为什么摸什么都胡不了？](learning/02-waits.md#limit)
+- [2.4　有 14 张牌时，怎样确认打完一张就能听牌？](learning/02-waits.md#tenpai)
 
 <a name="search"></a>
 <a name="discard"></a>
@@ -36,12 +39,15 @@
 
 - [3.1　打 5 万有 7 张进张，打 9 万有 28 张，为什么先推荐打 5 万？](learning/03-discard.md#rank)
 - [3.2　如何把判胡 DFS 改成求最小向听数？](learning/03-discard.md#search)
-- [3.3　算向听数用 13 张，算余量为什么用 14 张？](learning/03-discard.md#discard)
+- [3.3　手里有四张一万，打掉一张后为什么不能再摸到一万？](learning/03-discard.md#discard)
 - [3.4　怎么写比较函数，再把结果排成表格？](learning/03-discard.md#sort)
 - [3.5　为什么能编译，VS Code 却还在报错？](learning/03-discard.md#build)
+- [3.6　定缺还剩四张，为什么有时下限是 4，有时是 3？](learning/03-discard.md#missing-suit)
+- [3.7　七对为什么要从数对子改成动态规划？](learning/03-discard.md#seven-pairs)
+- [3.8　为什么显示一向听，却找不到一张有效进张？](learning/03-discard.md#cases)
 
 <a name="cases"></a>
 
-## 按步骤复查还没解决的问题
+## 按步骤复查样例
 
-[第 1 步 · 输入格式](learning/01-win.md#cases) · [第 2 步 · 第五张同牌](learning/02-waits.md#cases) · [第 3 步 · 定缺和进张余量](learning/03-discard.md#cases)
+[待修 · 输入格式](learning/01-win.md#cases) · [已修复 · 等待第五张同牌](learning/02-waits.md#cases) · [待修 · 两组四张同牌](learning/03-discard.md#cases)

@@ -2,6 +2,8 @@
 
 [Project home](../README.en.md) · [简体中文](learning.md) · [Source](../win/main.cpp)
 
+**Progress · Step 3 of 8**　[Seven-pairs DP](learning/03-discard.en.md#seven-pairs) now feeds the discard ranking. [Resume with standard-hand DP](learning/03-discard.en.md#cases) and a hand with no improving draws.
+
 All three steps start from the same 13 tiles, `1112399w123789p`, with bamboo chosen as the suit to clear. The letters `w`, `t` and `p` stand for characters, bamboo and dots.
 
 <a name="hand"></a>
@@ -24,6 +26,7 @@ All three steps start from the same 13 tiles, `1112399w123789p`, with bamboo cho
 - [2.1　How do I try every draw? Why undo a change to a copy?](learning/02-waits.en.md#draw)
 - [2.2　How do three winning draws give seven remaining copies?](learning/02-waits.en.md#count)
 - [2.3　Can a hand look ready yet have no legal winning draw?](learning/02-waits.en.md#limit)
+- [2.4　With 14 tiles, can I reach a ready hand in one discard?](learning/02-waits.en.md#tenpai)
 
 <a name="search"></a>
 <a name="discard"></a>
@@ -36,12 +39,15 @@ All three steps start from the same 13 tiles, `1112399w123789p`, with bamboo cho
 
 - [3.1　Why do seven improving tiles after discarding 5w beat 28 after discarding 9w?](learning/03-discard.en.md#rank)
 - [3.2　How does a yes-or-no DFS become a search for minimum shanten?](learning/03-discard.en.md#search)
-- [3.3　Why use 13 tiles for shanten and 14 for availability?](learning/03-discard.en.md#discard)
+- [3.3　If I hold four copies of 1w and discard one, why can’t I draw another?](learning/03-discard.en.md#discard)
 - [3.4　How do I sort and print the options?](learning/03-discard.en.md#sort)
 - [3.5　Why does the editor flag code that compiles?](learning/03-discard.en.md#build)
+- [3.6　With four tiles still to clear, why is the lower bound sometimes 4 and sometimes 3?](learning/03-discard.en.md#missing-suit)
+- [3.7　Why switch from counting pairs to dynamic programming?](learning/03-discard.en.md#seven-pairs)
+- [3.8　Why does one shanten sometimes come with zero improving draws?](learning/03-discard.en.md#cases)
 
 <a name="cases"></a>
 
-## Open issues by step
+## Cases to revisit
 
-[Step 1 · Input validation](learning/01-win.en.md#cases) · [Step 2 · A fifth copy](learning/02-waits.en.md#cases) · [Step 3 · Missing suit and exhausted draws](learning/03-discard.en.md#cases)
+[Open · Input validation](learning/01-win.en.md#cases) · [Fixed · Waiting for a fifth copy](learning/02-waits.en.md#cases) · [Open · Two groups of four matching tiles](learning/03-discard.en.md#cases)

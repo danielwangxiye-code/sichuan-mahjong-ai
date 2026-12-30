@@ -6,23 +6,25 @@
 
 **Result**　Three tile types win, `1w`, `4w` and `9w`. Together they account for an estimated seven copies.
 
-> This step tests [`getWinningTiles`](../../win/main.cpp#L84-L94) directly with 13 tiles. The command line requires 14. To reproduce the result in the terminal, use [the Step 3 input](03-discard.en.md#rank) and read the row for discarding `5w`.
+> This step tests [`getWinningTiles`](../../win/main.cpp#L91-L101) directly with 13 tiles. The command line requires 14. To reproduce the result in the terminal, use [the Step 3 input](03-discard.en.md#rank) and read the row for discarding `5w`.
 
 <a name="draw"></a>
 
 ## 2.1　How do I try every draw? Why undo a change to a copy?
 
-The `canWin` function from Step 1 already checks a 14-tile hand. Try each of the 27 tile types, skipping any for which the hand holds all four copies. For every other tile the loop does three things.
+The `canWin` function from Step 1 already checks a 14-tile hand. Try each of the 27 tile types. The array `visibleTiles` tracks known copies outside the hand. Skip a type once the hand and table account for all four copies.
 
 ```cpp
-tiles[i]++;
-if (canWin(tiles, missingSuit)) result.push_back(i);
-tiles[i]--;
+if (tiles[i] + visibleTiles[i] < 4) {
+    tiles[i]++;
+    if (canWin(tiles, missingSuit)) result.push_back(i);
+    tiles[i]--;
+}
 ```
 
-`getWinningTiles(TileCount tiles, int missingSuit)` takes the hand by value. The copy is made once when the function starts. Each iteration uses that same copy. Without the last line, testing `1w` would give a 14-tile hand and the next iteration would test `2w` with 15 tiles.
+`getWinningTiles` takes `TileCount tiles` by value for trial draws and reads exposed tiles through `const TileCount& visibleTiles`. The copy is made once when the function starts. Each iteration uses that same copy. Without the last line, testing `1w` would give a 14-tile hand and the next iteration would test `2w` with 15 tiles.
 
-The number of winning draws varies, so I return a `vector<int>`. Each `push_back(i)` stores a tile index. The example returns `{0, 3, 8}`, which [`tileToString`](../../win/main.cpp#L130-L132) converts into tile names.
+The number of winning draws varies, so I return a `vector<int>`. Each `push_back(i)` stores a tile index. The example returns `{0, 3, 8}`, which [`tileToString`](../../win/main.cpp#L139-L141) converts into tile names.
 
 <a name="count"></a>
 
@@ -36,14 +38,14 @@ Keep the two dot sequences `123p + 789p` fixed and look at the characters. Every
 | `4w` | `111w + 234w + 99w` | 0 | 4 |
 | `9w` | `123w + 999w + 11w` | 2 | 2 |
 
-`winningTiles.size()` counts three distinct types. [`countRemainingTiles`](../../win/main.cpp#L96-L102) adds their estimated remaining copies to get `1 + 4 + 2 = 7`. This estimate has no information about earlier discards or other players' exposed tiles.
+`winningTiles.size()` counts three distinct types. [`countRemainingTiles`](../../win/main.cpp#L103-L109) adds their estimated remaining copies to get `1 + 4 + 2 = 7`. The table assumes no earlier exposed tiles. In a direct function test, setting `visibleTiles[3]` to 1 accounts for one previously discarded `4w`, bringing the total to six. With all four exposed, only `1w` and `9w` remain, for a total of three copies.
 
 The meaning of a range-based loop depends on its container. Each element of `TileCount` is a count. Each element of `winningTiles` is an index, so it makes sense to use it to look up a count.
 
 ```cpp
 int sum = 0;
 for (int index : winningTiles) {
-    sum += 4 - tiles[index];
+    sum += 4 - tiles[index] - visibleTiles[index];
 }
 ```
 
@@ -62,14 +64,32 @@ Both hands have at least one legal draw that completes the last set. A different
 
 <a name="cases"></a>
 
-### Open case · A fifth copy of 1w
+### Fixed · Waiting for a fifth copy of 1w
 
 Enter `1111w123456789t9p` and choose `2`. Discarding the only `9p` leaves `1111w123456789t`.
 
-- **Enumeration** skips `1w` because the hand already holds four copies. No other draw wins. `getWinningTiles` returns an empty vector.
-- **Shanten search** in [Step 3](03-discard.en.md#search) finds four sets and an isolated `1w`. It returns zero, overlooking that the final pair would require a fifth copy.
+The original DFS grouped three copies of `1w` into a triplet and left a single `1w` waiting for its pair. All four copies were already in hand. Enumerating winning draws with `getWinningTiles` returns an empty list. The [shanten calculation](../../win/main.cpp#L251-L274) now checks a score of zero and reports **one shanten** after discarding `9p`. Drawing `5w` and discarding `1w` next leaves a real wait for `5w`.
 
-This gives me a cross-check. If the hand has cleared its missing suit and a 13-tile hand scores zero, try every legal draw to see whether any makes `canWin` true.
+<a name="tenpai"></a>
+
+## 2.4　With 14 tiles, can I reach a ready hand in one discard?
+
+Take `11119w123456789t` with dots as the missing suit. Discarding `9w` leaves the exhausted wait above. Discarding `1w` leaves a live wait for `9w`. One legal discard with at least one available winning draw is enough.
+
+I extracted this loop into [`canDiscardToTenpai`](../../win/main.cpp#L288-L301). After filtering discards by the missing-suit rule, it runs the following steps.
+
+```cpp
+tiles[i]--;
+visibleTiles[i]++;
+bool ready = !getWinningTiles(tiles, missingSuit, visibleTiles).empty();
+tiles[i]++;
+visibleTiles[i]--;
+if (ready) return true;
+```
+
+Passing both arrays by value protects the caller. Restoring them protects the next iteration. The inner function `getWinningTiles` only reads the exposed tiles, so it can take the updated copy by const reference.
+
+For another check, call `getWinningTiles` with `1119w123456789t` and clear dots. If two copies of `9w` are visible, the last copy wins. With three visible copies, the list is empty.
 
 **Next**　Return to `1112399w123789p` and draw `5w`. Discarding it leaves three winning draws. How does that compare to the alternatives?
 

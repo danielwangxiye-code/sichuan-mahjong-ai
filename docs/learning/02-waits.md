@@ -6,23 +6,25 @@
 
 **结果**　听一万、四万、九万，共 3 种，估算还剩 7 张。
 
-> 这一页直接测试 [`getWinningTiles`](../../win/main.cpp#L84-L94)。命令行入口要求输入 14 张。想在终端看到这副 13 张手牌的结果，可以用[第 3 步的输入](03-discard.md#rank)，查看打五万的那一行。
+> 这一页直接测试 [`getWinningTiles`](../../win/main.cpp#L91-L101)。命令行入口要求输入 14 张。想在终端看到这副 13 张手牌的结果，可以用[第 3 步的输入](03-discard.md#rank)，查看打五万的那一行。
 
 <a name="draw"></a>
 
 ## 2.1　怎样枚举下一张牌？传了副本为什么还要回溯？
 
-第 1 步的 `canWin` 已经能检查 14 张牌。这一步只需把每种可能摸到的牌试一遍。手里已经有四张的直接跳过，其他牌按同一个顺序处理。
+第 1 步的 `canWin` 已经能检查 14 张牌。这一步只需把每种可能摸到的牌试一遍。`visibleTiles` 记录手牌以外已知的牌。手里和桌面合计已经有四张时直接跳过。
 
 ```cpp
-tiles[i]++;
-if (canWin(tiles, missingSuit)) result.push_back(i);
-tiles[i]--;
+if (tiles[i] + visibleTiles[i] < 4) {
+    tiles[i]++;
+    if (canWin(tiles, missingSuit)) result.push_back(i);
+    tiles[i]--;
+}
 ```
 
-`getWinningTiles(TileCount tiles, int missingSuit)` 按值接收手牌。副本在进入函数时创建一次，循环里的 27 次尝试共用它。如果忘了减回去，第一轮试一万时有 14 张，第二轮试二万时就变成了 15 张。
+`getWinningTiles` 按值接收 `TileCount tiles` 来试摸牌，按 `const TileCount& visibleTiles` 读取公开牌。副本在进入函数时创建一次，循环里的 27 次尝试共用它。如果忘了减回去，第一轮试一万时有 14 张，第二轮试二万时就变成了 15 张。
 
-返回值是 `vector<int>`，因为一手牌能听几种事先不知道。`push_back(i)` 存入的是摸入牌的编号。这手牌返回 `{0, 3, 8}`，用 [`tileToString`](../../win/main.cpp#L130-L132) 就能还原成中文牌名。
+返回值是 `vector<int>`，因为一手牌能听几种事先不知道。`push_back(i)` 存入的是摸入牌的编号。这手牌返回 `{0, 3, 8}`，用 [`tileToString`](../../win/main.cpp#L139-L141) 就能还原成中文牌名。
 
 <a name="count"></a>
 
@@ -36,14 +38,14 @@ tiles[i]--;
 | 4 万 | `111万 + 234万 + 99万` | 0 | 4 |
 | 9 万 | `123万 + 999万 + 11万` | 2 | 2 |
 
-`winningTiles.size()` 得到 3 种牌。[`countRemainingTiles`](../../win/main.cpp#L96-L102) 则把每种牌还可能剩下的张数相加，得到 `1 + 4 + 2 = 7`。这里还没有牌河和其他玩家的明牌信息。
+`winningTiles.size()` 得到 3 种牌。[`countRemainingTiles`](../../win/main.cpp#L103-L109) 则把每种牌还可能剩下的张数相加，得到 `1 + 4 + 2 = 7`。上表假设此前没有公开牌。在函数测试中，把 `visibleTiles[3]` 设为 1，表示已经打过一张四万，总数就变成 6。若四张四万都已公开，只剩一万和九万，共 3 张。
 
 这时又能看出范围 `for` 的区别。遍历 `TileCount` 得到每种牌的张数，遍历 `winningTiles` 得到牌的编号，所以这里可以用 `tiles[index]`。
 
 ```cpp
 int sum = 0;
 for (int index : winningTiles) {
-    sum += 4 - tiles[index];
+    sum += 4 - tiles[index] - visibleTiles[index];
 }
 ```
 
@@ -62,14 +64,32 @@ for (int index : winningTiles) {
 
 <a name="cases"></a>
 
-### 待修样例 · 第五张一万
+### 已修复 · 等待第五张一万
 
 在命令行输入 `1111w123456789t9p`，定缺选 `2`。打掉唯一的九筒后，手里是 `1111w123456789t`。
 
-- **逐张枚举**　四张一万都在手里，跳过一万后，再没有一张牌能胡。`getWinningTiles` 返回空列表。
-- **向听数搜索**　[第 3 步的 DFS](03-discard.md#search) 可以把手牌拆成四组面子和一张单独的一万，给出零向听。它忽略了补将需要第五张一万。
+原来的 DFS 把三张一万拆成刻子，再把剩下的一万当作单吊。问题是四张一万都在手里。逐张枚举时，`getWinningTiles` 返回空列表。现在[向听数计算](../../win/main.cpp#L251-L274)会复核零向听的结果，打九筒后显示 **1 向听**。下一次摸到五万再打一万，就能单吊五万。
 
-这个例子可以用作交叉检查。定缺已清时，如果算法认定一手 13 张牌已经听牌，就枚举下一张合法的摸牌，检查有没有一种能让 `canWin` 成立。
+<a name="tenpai"></a>
+
+## 2.4　有 14 张牌时，怎样确认打完一张就能听牌？
+
+手里是 `11119w123456789t`，定缺筒。打九万会留下上面那副无牌可胡的手牌，打一万却可以单吊九万。只要有一种合法弃牌能留下至少一种还有余量的胡牌，就能进入听牌。
+
+我把这层枚举提取成 [`canDiscardToTenpai`](../../win/main.cpp#L288-L301)。先按定缺规则筛选弃牌，再执行下面这段代码。
+
+```cpp
+tiles[i]--;
+visibleTiles[i]++;
+bool ready = !getWinningTiles(tiles, missingSuit, visibleTiles).empty();
+tiles[i]++;
+visibleTiles[i]--;
+if (ready) return true;
+```
+
+这里两个数组都按值传入。传值保护调用者，回溯保护下一轮枚举。`getWinningTiles` 只读公开牌，所以可以把刚修改过的副本以常量引用传给它。
+
+还有一个检验办法。手里是 `1119w123456789t`，定缺筒，已经公开两张九万时还能胡最后一张。把公开九万改为三张，听牌列表就应为空。这两种情况可以直接调用函数来测试。
 
 **下一步**　回到开头的 `1112399w123789p`。假如摸到的是五万，打回五万能听 3 种。还有更好的选择吗？
 
