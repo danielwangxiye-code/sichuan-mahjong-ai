@@ -6,6 +6,8 @@
 
 **Result**　Yes. Keep `99w` as the pair. The remaining tiles form `111w + 234w + 123p + 789p`, and there is no bamboo left.
 
+> This page keeps the original DFS and backtracking exercises. Those functions are now commented out. [`main`](../../win/main.cpp#L240-L243) checks `calculateShanten(...) == -1` for a win. [Why does this work?](03-standard-dp.en.md#score)
+
 Run `make run` from the repository root. Enter the hand and then the suit to clear. Characters, bamboo and dots use `w / t / p` and suit numbers `0 / 1 / 2`.
 
 ```text
@@ -19,7 +21,7 @@ The program prints `可以胡牌` (winning hand) and exits. Here is how it gets 
 
 ## 1.1　Why store a hand as 27 counts?
 
-[Types](../../win/main.cpp#L9-L24) · [Parser](../../win/main.cpp#L157-L176)
+[Types](../../win/main.cpp#L9-L24) · [Parser](../../win/main.cpp#L94-L113)
 
 Moving from contest code to Clang on a Mac gave me a reason to learn which headers provide the library features I use. The project includes `<array>`, `<vector>`, `<optional>` and `<format>` directly. The snippets follow the source file's `using namespace std;`.
 
@@ -39,7 +41,7 @@ The index is `suit * 9 + rank - 1`. For example, `5t` goes into slot 13. In `for
 
 ## 1.2　Why parse backwards, and how do I signal a failed parse?
 
-[parseHand](../../win/main.cpp#L157-L176) · [Input checks](../../win/main.cpp#L327-L357)
+[parseHand](../../win/main.cpp#L94-L113) · [Input checks](../../win/main.cpp#L213-L243)
 
 Reading `123w456t` backwards tells me the suit before I reach its digits. A starting suit of `-1` catches a missing final suit marker in `123w456`.
 
@@ -53,13 +55,13 @@ for (auto i = std::ssize(input) - 1; i >= 0; --i) {
 
 C++17's `std::optional<TileCount>` reminds me of Haskell's `Maybe`. Parsing returns a hand on success or `std::nullopt` on failure. After `if (!result)` handles the empty case, `*result` accesses the stored value through an overloaded dereference operator. `TileCount tiles = *result;` copies the hand.
 
-The program then checks for exactly 14 tiles and at most four of each type. A successful process exits with status 0. The project uses status 2 for a malformed hand. Inside the program, the Boolean returned by `canWin` answers a separate question about the hand itself.
+The program then checks for exactly 14 tiles and at most four of each type. A successful process exits with status 0. The project uses status 2 for a malformed hand. In the first version, the Boolean returned by `canWin` answered a separate question about the hand itself.
 
 <a name="reference"></a>
 
 ## 1.3　When should a recursive function use a copy or a reference?
 
-[Pair selection](../../win/main.cpp#L56-L66) · [Recursive search](../../win/main.cpp#L30-L54) · [Seven pairs](../../win/main.cpp#L68-L76)
+[Pair selection](../../win/main.cpp#L363-L373) · [Recursive search](../../win/main.cpp#L337-L361) · [Seven pairs](../../win/main.cpp#L375-L383)
 
 | Parameter | Example | Effect |
 | --- | --- | --- |
@@ -87,7 +89,7 @@ Now `a` and `r` both read 30. The pointer follows `b`, so `*p` reads 100. Assign
 
 ## 1.4　In what order do I check the missing suit, seven pairs and a standard win?
 
-The [win check](../../win/main.cpp#L78-L89) starts with the missing suit. If any of its tiles remain, `&&` short-circuits. Otherwise, seven pairs or a standard winning hand is enough.
+The [original win check](../../win/main.cpp#L387-L389) starts with the missing suit. If any of its tiles remain, `&&` short-circuits. Otherwise, seven pairs or a standard winning hand is enough.
 
 **Seven pairs** requires 14 tiles with all counts even. This project counts four identical tiles as two pairs. For example, `11224455w778899t` wins with dots as the missing suit.
 
@@ -126,6 +128,6 @@ if (result) return true;
 | `11123499ww123789p 1` | Two consecutive suit markers pass validation. | Require digits before each suit marker. |
 | `11123499w123789p 1abc` | Integer extraction accepts the leading 1. | Check the entire token and handle failed reads. |
 
-**Next**　Remove the `4w` and reuse `canWin` to check which of the 27 tile types would complete the hand.
+**Next**　Remove the `4w` and check which of the 27 tile types would complete the hand.
 
 [Learning index](../learning.en.md) · [Step 2 · Winning draws →](02-waits.en.md)

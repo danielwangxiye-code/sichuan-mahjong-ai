@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [English](learning.en.md) · [对照源码](../win/main.cpp)
 
-**当前进度 · 第 3 / 8 步**　[七对 DP](learning/03-discard.md#seven-pairs) 已接入弃牌分析。下次从[普通胡 DP](learning/03-discard.md#cases) 继续，研究一手没有有效进张的牌。
+**当前进度 · 第 3 / 8 步**　[普通胡 DP](learning/03-standard-dp.md#standard-dp) 和[七对 DP](learning/03-discard.md#seven-pairs) 已接入同一个向听数函数，用来判胡、找进张和比较弃牌。[接下来试着给四个人发牌](../README.md#next)。
 
 三步都从同一副底牌出发。手里有 `1112399w123789p`，定缺条。`w` 代表万，`t` 代表条，`p` 代表筒。
 
@@ -46,8 +46,15 @@
 - [3.7　七对为什么要从数对子改成动态规划？](learning/03-discard.md#seven-pairs)
 - [3.8　为什么显示一向听，却找不到一张有效进张？](learning/03-discard.md#cases)
 
+### [普通胡 DP 与 Lambda](learning/03-standard-dp.md)
+
+- [3.9　顺子会占用后面的牌，DP 要记住什么？](learning/03-standard-dp.md#standard-dp)
+- [3.10　这一层需要几张牌？哪些选择要剪掉？](learning/03-standard-dp.md#transition)
+- [3.11　为什么用 Lambda 写转移？`[&]` 和 `return` 管到哪里？](learning/03-standard-dp.md#lambda)
+- [3.12　为什么初值可以是 −1？为什么现在能直接用向听数判胡？](learning/03-standard-dp.md#score)
+
 <a name="cases"></a>
 
 ## 按步骤复查样例
 
-[待修 · 输入格式](learning/01-win.md#cases) · [已修复 · 等待第五张同牌](learning/02-waits.md#cases) · [待修 · 两组四张同牌](learning/03-discard.md#cases)
+[待修 · 输入格式](learning/01-win.md#cases) · [已修复 · 等待第五张同牌](learning/02-waits.md#cases) · [已修复 · 两组四张同牌](learning/03-discard.md#cases)

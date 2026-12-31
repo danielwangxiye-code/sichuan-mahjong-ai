@@ -1,6 +1,6 @@
 # Step 3 · Discard choice
 
-[← Winning draws](02-waits.en.md) · [Learning index](../learning.en.md) · [简体中文](03-discard.md)
+[← Winning draws](02-waits.en.md) · [Learning index](../learning.en.md) · [简体中文](03-discard.md) · [Standard-hand DP and lambdas →](03-standard-dp.en.md)
 
 **Question**　I hold the Step 2 hand, `1112399w123789p`, with bamboo as the missing suit. If I draw `5w`, what should I discard?
 
@@ -29,7 +29,7 @@ Run `make run` and enter these two lines.
 
 ## 3.2　How does a yes-or-no DFS become a search for minimum shanten?
 
-[Win check](../../win/main.cpp#L30-L66) · [Standard-hand shanten](../../win/main.cpp#L195-L249)
+[Original win DFS](../../win/main.cpp#L337-L373) · [Original shanten DFS](../../win/main.cpp#L279-L333) · [Current standard-hand DP](03-standard-dp.en.md#standard-dp)
 
 A win check can return as soon as one decomposition works. The shanten search keeps the best score across branches. I once updated that score but forgot to return it to the caller. The compiler caught it with `-Wreturn-type`.
 
@@ -41,7 +41,7 @@ The seven choices are a triplet, a sequence, a pair kept as a partial set, two a
 | `meld + taatsu == 4` | Keep going. The remaining tiles might still supply the final pair. |
 | No tiles left | Score the decomposition as `8 - 2 * meld - taatsu - pair`. |
 
-Here `meld` counts complete sets, `taatsu` counts partial sets and `pair` records whether the final pair is reserved. [`calculateShanten`](../../win/main.cpp#L251-L274) takes the lower of the standard-hand DFS and [seven-pairs DP](#seven-pairs) scores, applies the missing-suit bound and checks for live waits. A hand with [two groups of four matching tiles](#cases) still exposes a problem with the DFS.
+Here `meld` counts complete sets, `taatsu` counts partial sets and `pair` records whether the final pair is reserved. The [hand with two groups of four matching tiles](#cases) showed that counting sets and partial sets alone can miss the limit on available copies. [`calculateShanten`](../../win/main.cpp#L125-L128) now takes the lower of the standard-hand and [seven-pairs DP](#seven-pairs) scores. Both check the missing suit and the available copies during each transition.
 
 One missing branch changed the answer for `123456789w1377t`. Three sequences and a pair leave `13t`. Recognizing that gap brings the hand from an incorrect score of 1 to 0. Drawing `2t` wins.
 
@@ -49,7 +49,7 @@ One missing branch changed the answer for `123456789w1377t`. Three sequences and
 
 ## 3.3　If I hold four copies of 1w and discard one, why can’t I draw another?
 
-[Discard options](../../win/main.cpp#L111-L126) · [Improving draws](../../win/main.cpp#L276-L286)
+[Discard options](../../win/main.cpp#L48-L63) · [Improving draws](../../win/main.cpp#L130-L140)
 
 Enter `11112223w134789t` and clear dots. My first version checked only the 13 tiles left after a discard. It saw three copies of `1w` and listed a fourth as an improving draw. I now use `visibleTiles` to track known copies outside the hand.
 
@@ -76,7 +76,7 @@ The CLI initializes all visible counts to zero and tracks the discard being simu
 
 ## 3.4　How do I sort and print the options?
 
-[Sorting and formatting](../../win/main.cpp#L128-L155)
+[Sorting and formatting](../../win/main.cpp#L65-L92)
 
 `DiscardOption` groups a discard, its shanten, its improving draws and their remaining count. A `vector<DiscardOption>` holds all options. Iterating with `const auto&` avoids copying the nested vector on every pass.
 
@@ -108,7 +108,7 @@ cout << format("{:<8}{:^8}{:>10}  {}\n", "5万", 0, 7, "1万 4万 9万");
 
 The [root Makefile](../../Makefile) delegates to [win/Makefile](../../win/Makefile). I use `make` to build and `make run` to build and run. Adding prompts made it clear when `cin` was waiting for input.
 
-- **Forward declarations** let `calculateShanten` call the seven-pairs DP before its definition. When adding `visibleTiles`, I needed to check the [declarations](../../win/main.cpp#L25-L28), function definitions and calls together.
+- **Forward declarations** let `calculateShanten` call the seven-pairs DP before its definition. When adding `visibleTiles`, I needed to check the [declarations](../../win/main.cpp#L26-L29), function definitions and calls together.
 - **Editor settings** are separate from the build. Clang accepted `optional` and `nullopt` while VS Code reported three errors. Matching the local extension's `C_Cpp.default.cppStandard` to the Makefile's C++20 setting cleared them.
 - **Warnings** helped catch an unused variable, a missing return and a hard-to-read mix of `&&` and `||`. I use `make -B` for a fresh build with `-Wall -Wextra`.
 
@@ -118,7 +118,7 @@ The [root Makefile](../../Makefile) delegates to [win/Makefile](../../win/Makefi
 
 Try `123456789w22345t` and clear bamboo. Discarding `2t` leaves `2345t`. The original DFS treated `234t` as a sequence and `5t` as a wait for the pair. It reported zero shanten even though all four bamboo tiles had to go.
 
-The [current calculation](../../win/main.cpp#L251-L274) counts the total tiles and the tiles to clear before removing that suit from the hand used to evaluate its shape.
+The [previous calculation](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/9ed3419db0117d172c37b37c0084cb22be1f39d0/win/main.cpp#L251-L274) counted the total tiles and the tiles to clear before removing that suit from the hand used to evaluate its shape.
 
 ```cpp
 int lowerBound = (totalCount == 14) ? missingCount - 1 : missingCount;
@@ -131,11 +131,13 @@ int result = max(shanten, lowerBound);
 
 The conditional operator `? :` selects the bound. One turn can improve the shape and clear a tile at the same time. I combine those constraints with `max`. Either hand type can win, so I use `min` to choose between a standard hand and seven pairs.
 
+[Both DPs](03-standard-dp.en.md#transition) now exclude the missing suit from the target, which enforces the bound automatically. With four bamboo tiles among 13 tiles, I can keep at most nine. Reaching 14 takes at least five draws, giving a lower bound of four shanten. With four bamboo tiles among 14 tiles, I can keep up to ten. The bound becomes `14 - 10 - 1 = 3`.
+
 <a name="seven-pairs"></a>
 
 ## 3.7　Why switch from counting pairs to dynamic programming?
 
-[Original count](../../win/main.cpp#L187-L193) · [Seven-pairs DP in use](../../win/main.cpp#L303-L325)
+[Original count](../../win/main.cpp#L271-L277) · [Seven-pairs DP in use](../../win/main.cpp#L142-L164)
 
 Take `11224455w77889t` with dots cleared. The hand has six pairs and a single `9t`. With the other three copies of `9t` exposed, I need a different target. For example, two more copies of `1w` turn the four copies into two pairs. In a direct test, adding the three exposed tiles raised seven-pairs shanten **from 0 to 1**.
 
@@ -168,15 +170,17 @@ for (int k = 0; k <= 2 && k <= j; k++) {
 
 ## 3.8　Why does one shanten sometimes come with zero improving draws?
 
-**Open problem · Standard-hand DP**　Run `make run`, enter `1111678w1111678p` and choose `1`. The hand has all four copies of both `1w` and `1p`. Drawing bamboo would force an immediate discard of that same tile, so the check below tries only characters and dots.
+**Fixed**　Run `make run`, enter `1111678w1111678p` and choose `1`. All four copies of both `1w` and `1p` are in hand. Any target that needs a fifth copy is impossible. The two versions differ on the row for discarding `6w`.
 
-| Discard | Current output | Enumerating the next draw and discard |
-| --- | --- | --- |
-| `1w` | One shanten, 58 improving tiles | 16 draw types can lead to a ready hand |
-| `6w` | One shanten, zero improving tiles | None of the 123 legal draw/discard combinations reaches a ready hand |
+| Discard | Previous DFS estimate | Current DP result | After one improving draw and discard |
+| --- | --- | --- | --- |
+| `1w` | 1 shanten, 58 improving tiles | 1 shanten, 58 improving tiles | Ready |
+| `6w` | 1 shanten, 0 improving tiles | **2 shanten, 58 improving tiles** | 1 shanten |
 
-Discarding `6w` leaves `111178w1111678p`. Draw `6w`, discard `1w`, draw `5w` and discard `1p`. The result is `1115678w111678p`, waiting for `5w` or `8w`. One turn cannot do it and two suffice. The correct score here is **two shanten**.
+**Why did the count change from 0 to 58?** Discarding `6w` leaves `111178w1111678p`. None of the 123 legal combinations of drawing a character or dot and discarding one tile reaches a ready hand. A bamboo draw must immediately be discarded. The old estimate started at one shanten, so it looked for draws that would reach zero and found none.
 
-**Where to resume**　Seven pairs only needs a choice of how many pairs each type contributes. Sequences span three consecutive ranks. If I start `123w` at `1w`, what must the DP remember when it reaches `2w` and `3w` to avoid using a tile twice?
+Draw `6w` and discard `1w`, then draw `5w` and discard `1p`. This leaves `1115678w111678p`, waiting for `5w` or `8w`. Two turns suffice and one cannot, so the starting score is **two shanten**. A draw that brings it down to one counts as an improvement. Of the 72 tiles in the two allowed suits, 14 are known between the hand and the discard. Here all `72 - 14 = 58` unseen copies improve the score. The counts are equal, but discarding `1w` still gets closer to a ready hand.
 
-[← Step 2 · Winning draws](02-waits.en.md) · [Learning index](../learning.en.md) · [Project home](../../README.en.md)
+**Next question**　For seven pairs each tile type contributes a number of pairs. Sequences span three ranks. At `5w`, how many copies have already been claimed by sequences starting at `3w` and `4w`? [Work through the transitions with a complete hand](03-standard-dp.en.md#standard-dp).
+
+[← Step 2 · Winning draws](02-waits.en.md) · [Learning index](../learning.en.md) · [Standard-hand DP and lambdas →](03-standard-dp.en.md)

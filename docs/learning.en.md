@@ -2,7 +2,7 @@
 
 [Project home](../README.en.md) · [简体中文](learning.md) · [Source](../win/main.cpp)
 
-**Progress · Step 3 of 8**　[Seven-pairs DP](learning/03-discard.en.md#seven-pairs) now feeds the discard ranking. [Resume with standard-hand DP](learning/03-discard.en.md#cases) and a hand with no improving draws.
+**Progress · Step 3 of 8**　[Standard hands](learning/03-standard-dp.en.md#standard-dp) and [seven pairs](learning/03-discard.en.md#seven-pairs) now share one shanten calculation for checking wins, finding improving draws and comparing discards. [Next up is the first four-player deal](../README.en.md#next).
 
 All three steps start from the same 13 tiles, `1112399w123789p`, with bamboo chosen as the suit to clear. The letters `w`, `t` and `p` stand for characters, bamboo and dots.
 
@@ -46,8 +46,15 @@ All three steps start from the same 13 tiles, `1112399w123789p`, with bamboo cho
 - [3.7　Why switch from counting pairs to dynamic programming?](learning/03-discard.en.md#seven-pairs)
 - [3.8　Why does one shanten sometimes come with zero improving draws?](learning/03-discard.en.md#cases)
 
+### [Standard-hand DP and lambdas](learning/03-standard-dp.en.md)
+
+- [3.9　What does the DP have to remember about unfinished sequences?](learning/03-standard-dp.en.md#standard-dp)
+- [3.10　How many copies do I need, and which choices can I prune?](learning/03-standard-dp.en.md#transition)
+- [3.11　Why use a lambda here? What do `[&]` and `return` do?](learning/03-standard-dp.en.md#lambda)
+- [3.12　Why start at −1, and how can shanten tell me when I win?](learning/03-standard-dp.en.md#score)
+
 <a name="cases"></a>
 
 ## Cases to revisit
 
-[Open · Input validation](learning/01-win.en.md#cases) · [Fixed · Waiting for a fifth copy](learning/02-waits.en.md#cases) · [Open · Two groups of four matching tiles](learning/03-discard.en.md#cases)
+[Open · Input validation](learning/01-win.en.md#cases) · [Fixed · Waiting for a fifth copy](learning/02-waits.en.md#cases) · [Fixed · Two groups of four matching tiles](learning/03-discard.en.md#cases)
