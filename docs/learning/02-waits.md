@@ -2,11 +2,13 @@
 
 [← 判胡](01-win.md) · [学习目录](../learning.md) · [English](02-waits.en.md) · [弃牌决策 →](03-discard.md)
 
+> 本页的源码行号和终端牌例对应[第 3 步交互版本](../../README.md#cli)。[第 4 步](04-simulation.md)开始引入四名玩家和已完成的面子数。
+
 **问题**　从第 1 步的胡牌里拿走四万，剩下 `1112399w123789p` 共 13 张，仍然定缺条。还有哪些牌能胡？
 
 **结果**　听一万、四万、九万，共 3 种，估算还剩 7 张。
 
-> 这一页保留第一版 [`getWinningTiles`](../../win/main.cpp#L391-L401) 的枚举练习。现在手牌为 0 向听时，[`getEffectiveTiles`](../../win/main.cpp#L130-L140) 列出的就是可以胡的牌。命令行需要输入 14 张，可以用[第 3 步的输入](03-discard.md#rank)查看打五万的那一行。
+> 这一页保留第一版 [`getWinningTiles`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L391-L401) 的枚举练习。现在手牌为 0 向听时，[`getEffectiveTiles`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L130-L140) 列出的就是可以胡的牌。命令行需要输入 14 张，可以用[第 3 步的输入](03-discard.md#rank)查看打五万的那一行。
 
 <a name="draw"></a>
 
@@ -24,7 +26,7 @@ if (tiles[i] + visibleTiles[i] < 4) {
 
 `getWinningTiles` 按值接收 `TileCount tiles` 来试摸牌，按 `const TileCount& visibleTiles` 读取公开牌。副本在进入函数时创建一次，循环里的 27 次尝试共用它。如果忘了减回去，第一轮试一万时有 14 张，第二轮试二万时就变成了 15 张。
 
-返回值是 `vector<int>`，因为一手牌能听几种事先不知道。`push_back(i)` 存入的是摸入牌的编号。这手牌返回 `{0, 3, 8}`，用 [`tileToString`](../../win/main.cpp#L76-L78) 就能还原成中文牌名。
+返回值是 `vector<int>`，因为一手牌能听几种事先不知道。`push_back(i)` 存入的是摸入牌的编号。这手牌返回 `{0, 3, 8}`，用 [`tileToString`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L76-L78) 就能还原成中文牌名。
 
 <a name="count"></a>
 
@@ -38,7 +40,7 @@ if (tiles[i] + visibleTiles[i] < 4) {
 | 4 万 | `111万 + 234万 + 99万` | 0 | 4 |
 | 9 万 | `123万 + 999万 + 11万` | 2 | 2 |
 
-`winningTiles.size()` 得到 3 种牌。[`countRemainingTiles`](../../win/main.cpp#L40-L46) 则把每种牌还可能剩下的张数相加，得到 `1 + 4 + 2 = 7`。上表假设此前没有公开牌。在函数测试中，把 `visibleTiles[3]` 设为 1，表示已经打过一张四万，总数就变成 6。若四张四万都已公开，只剩一万和九万，共 3 张。
+`winningTiles.size()` 得到 3 种牌。[`countRemainingTiles`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L40-L46) 则把每种牌还可能剩下的张数相加，得到 `1 + 4 + 2 = 7`。上表假设此前没有公开牌。在函数测试中，把 `visibleTiles[3]` 设为 1，表示已经打过一张四万，总数就变成 6。若四张四万都已公开，只剩一万和九万，共 3 张。
 
 这时又能看出范围 `for` 的区别。遍历 `TileCount` 得到每种牌的张数，遍历 `winningTiles` 得到牌的编号，所以这里可以用 `tiles[index]`。
 
@@ -76,7 +78,7 @@ for (int index : winningTiles) {
 
 手里是 `11119w123456789t`，定缺筒。打九万会留下上面那副无牌可胡的手牌，打一万却可以单吊九万。只要有一种合法弃牌能留下至少一种还有余量的胡牌，就能进入听牌。
 
-第一版把这层枚举提取成 [`canDiscardToTenpai`](../../win/main.cpp#L253-L268)。先按定缺规则筛选弃牌，再执行下面这段代码。
+第一版把这层枚举提取成 [`canDiscardToTenpai`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L253-L268)。先按定缺规则筛选弃牌，再执行下面这段代码。
 
 ```cpp
 tiles[i]--;
@@ -89,7 +91,7 @@ if (ready) return true;
 
 这里两个数组都按值传入。传值保护调用者，回溯保护下一轮枚举。`getWinningTiles` 只读公开牌，所以可以把刚修改过的副本以常量引用传给它。
 
-现在 [`getDiscardOptions`](../../win/main.cpp#L48-L63) 会计算每个合法弃牌方案的向听数。只要其中一个是 0，就能打听。旧版 `canDiscardToTenpai` 已保留在注释里。
+现在 [`getDiscardOptions`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L48-L63) 会计算每个合法弃牌方案的向听数。只要其中一个是 0，就能打听。旧版 `canDiscardToTenpai` 已保留在注释里。
 
 用 `1119w123456789t` 定缺筒，直接给 `calculateShanten` 传入不同的公开牌数组。已公开两张九万时还能胡最后一张，向听数为 0。公开三张时，九万全都已知，向听数变成 1。
 

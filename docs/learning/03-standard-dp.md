@@ -1,6 +1,8 @@
 # 第 3 步续 · 普通胡 DP 与 Lambda
 
-[← 两组四张同牌的反例](03-discard.md#cases) · [学习目录](../learning.md) · [English](03-standard-dp.en.md) · [对照源码](../../win/main.cpp#L166-L211)
+[← 两组四张同牌的反例](03-discard.md#cases) · [学习目录](../learning.md) · [English](03-standard-dp.en.md) · [对照源码](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L166-L211)
+
+> 本页的源码行号和终端牌例对应[第 3 步交互版本](../../README.md#cli)。[第 4 步](04-simulation.md)开始引入四名玩家和已完成的面子数。
 
 **这次换个方向想。** 以前用 DFS 拆手里的牌，可能把四张一万拆成刻子和单张，最后等一张摸不到的第五张一万。现在先问“要凑成一副能胡的牌，每种牌得用几张？”手里够用就不花代价，缺的要补，补不到就放弃这个目标。
 
@@ -29,7 +31,7 @@
 
 从五万走到六万，`345万` 已经结束，`456万` 要收尾，`567万` 要接中间那张。这就是为什么 `(a, b)` 更新成 `(b, c)`。九万处再选一对作将。
 
-[状态数组](../../win/main.cpp#L166-L185) `dp[i][meld][pair][a][b]` 保存处理完前 `i` 种牌后，到达这个状态的最小代价。这里的代价是已累计的缺牌张数减一，原因见 [3.12](#score)。
+[状态数组](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L166-L185) `dp[i][meld][pair][a][b]` 保存处理完前 `i` 种牌后，到达这个状态的最小代价。这里的代价是已累计的缺牌张数减一，原因见 [3.12](#score)。
 
 | 下标 | 含义 | 范围 |
 | --- | --- | --- |
@@ -53,7 +55,7 @@ int need = max(0, required - tiles[i]);
 
 `required` 是目标牌型需要的总张数，`need` 是还得摸几张。比如上表的五万需要 4 张。手里有 3 张时还差 1 张。如果牌河里已经有 1 张，可摸的上限就是 `4 - 3 - 1 = 0`，这条路走不通。多出来的牌可以打掉，所以 `need` 最低为 0。
 
-[剪枝和转移](../../win/main.cpp#L184-L203)按下面的顺序判断。
+[剪枝和转移](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L184-L203)按下面的顺序判断。
 
 1. `current == INF` 表示之前没有方案能到这里，跳过这个状态。
 2. 八、九不能新开顺子，所以 `num >= 8` 时只允许 `c == 0`。仍能用八、九完成 `789`。这样不同花色也不会连成顺子。
@@ -117,13 +119,13 @@ std::cout << bump() << ' ' << bump() << ' ' << n << '\n';  // 15 20 10
 
 | 写法 | 起点 | 终点 |
 | --- | --- | --- |
-| [七对 DP](../../win/main.cpp#L142-L164) | `dp[0][0] = 0` | 可达时返回 `draws - 1`，不可达时返回 `INF` |
-| [普通胡 DP](../../win/main.cpp#L166-L211) | `dp[0][0][0][0][0] = -1` | 直接返回 `dp[27][4][1][0][0]` |
+| [七对 DP](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L142-L164) | `dp[0][0] = 0` | 可达时返回 `draws - 1`，不可达时返回 `INF` |
+| [普通胡 DP](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L166-L211) | `dp[0][0][0][0][0] = -1` | 直接返回 `dp[27][4][1][0][0]` |
 
 普通胡要凑齐四个面子、一个将，最后两个零表示没有待完成的顺子。每条可达路径都从 −1 起算，没走到的格子仍是 `INF`。省掉的是**返回时**对 `INF` 的判断，转移前仍有 `if (current == INF) continue;`。
 
-[`calculateShanten`](../../win/main.cpp#L125-L128) 取两套 DP 的最小值。对通过校验的 14 张手牌，若结果为 −1，就有一种合法胡牌方式不缺任何牌。[`main` 直接判胡](../../win/main.cpp#L240-L243)。弃牌后剩 13 张，若结果为 0，[有效进张](../../win/main.cpp#L130-L140)就是能把分数降到 −1 的胡牌。旧版 DFS 和听牌复核代码保留在[文件末尾的注释](../../win/main.cpp#L253-L402)中。
+[`calculateShanten`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L125-L128) 取两套 DP 的最小值。对通过校验的 14 张手牌，若结果为 −1，就有一种合法胡牌方式不缺任何牌。[`main` 直接判胡](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L240-L243)。弃牌后剩 13 张，若结果为 0，[有效进张](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L130-L140)就是能把分数降到 −1 的胡牌。旧版 DFS 和听牌复核代码保留在[文件末尾的注释](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L253-L402)中。
 
 **本地验证**　我用独立程序枚举两门花色中四个面子加一对将的目标牌型，逐种计算缺多少张，和普通胡 DP 对照。18 组指定牌例和 5,000 组随机手牌及公开牌结果一致，其中 810 组随机样例没有可达的普通胡目标。另用 10,000 手牌对照旧版 `canWin`，判胡结果一致。
 
-[← 回到 3.8](03-discard.md#cases) · [学习目录](../learning.md) · [下一步 · 建牌墙和发牌 →](../../README.md#next)
+[← 回到 3.8](03-discard.md#cases) · [学习目录](../learning.md) · [第 4 步 · 建牌墙和发牌 →](04-simulation.md)

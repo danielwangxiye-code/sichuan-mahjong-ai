@@ -2,9 +2,9 @@
 
 [项目首页](../README.md) · [English](learning.en.md) · [对照源码](../win/main.cpp)
 
-**当前进度 · 第 3 / 8 步**　[普通胡 DP](learning/03-standard-dp.md#standard-dp) 和[七对 DP](learning/03-discard.md#seven-pairs) 已接入同一个向听数函数，用来判胡、找进张和比较弃牌。[接下来试着给四个人发牌](../README.md#next)。
+**当前进度 · 第 4 / 8 步**　[4.1–4.7](learning/04-simulation.md) 已完成四人发牌、自动定缺和碰杠后的手牌分析。[下次从 4.8.1 的 `drawTile` 继续](learning/04-simulation.md#draw)。
 
-三步都从同一副底牌出发。手里有 `1112399w123789p`，定缺条。`w` 代表万，`t` 代表条，`p` 代表筒。
+前三步都从同一副底牌出发。手里有 `1112399w123789p`，定缺条。`w` 代表万，`t` 代表条，`p` 代表筒。
 
 <a name="hand"></a>
 <a name="reference"></a>
@@ -53,8 +53,26 @@
 - [3.11　为什么用 Lambda 写转移？`[&]` 和 `return` 管到哪里？](learning/03-standard-dp.md#lambda)
 - [3.12　为什么初值可以是 −1？为什么现在能直接用向听数判胡？](learning/03-standard-dp.md#score)
 
+## [第 4 步 · 四人单机模拟](learning/04-simulation.md)
+
+**四个人共用一副牌墙，怎样管理各自的手牌？** 从洗牌和发牌开始，让玩家各自定缺，再让向听数计算识别已经碰杠的面子。
+
+- [4.1　为什么牌墙用 vector，手牌用 array？](learning/04-simulation.md#wall)
+- [4.2　固定随机种子，为什么每局还能洗出不同的牌？](learning/04-simulation.md#shuffle)
+- [4.3　从牌墙取一张牌，怎样发给指定玩家？](learning/04-simulation.md#deal)
+- [4.4　发完牌，为什么手牌的 size() 还是 27？](learning/04-simulation.md#counts)
+- [4.5　定缺选张数最少的一门，还是选向听数最低的一门？](learning/04-simulation.md#choice)
+- [4.6　一个玩家要保存什么？补杠为什么不能再加一个面子？](learning/04-simulation.md#players)
+- [4.7　碰杠以后，普通胡 DP 需要再加一维吗？](learning/04-simulation.md#melds)
+
+**下次练习**
+
+- [4.8.1　牌墙空了，摸牌函数应该返回什么？](learning/04-simulation.md#draw)
+
 <a name="cases"></a>
 
 ## 按步骤复查样例
 
 [待修 · 输入格式](learning/01-win.md#cases) · [已修复 · 等待第五张同牌](learning/02-waits.md#cases) · [已修复 · 两组四张同牌](learning/03-discard.md#cases)
+
+[已修复 · 四参数版本的链接错误](learning/04-simulation.md#linking) · [运行第 3 步的交互牌例](../README.md#cli)

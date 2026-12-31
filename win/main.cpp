@@ -5,6 +5,8 @@
 #include <vector>
 #include <optional>
 #include <format>
+#include <random>
+#include <numeric>
 
 using namespace std;
 constexpr int TILE_TYPES = 27;
@@ -23,10 +25,30 @@ struct DiscardOption { //听牌信息结构体
     int remainingCount;
 };
 
-int DPstandardShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles);
+enum class MeldType {
+    Peng,        // 碰
+    MingGang,    // 明杠
+    AnGang,      // 暗杠
+    BuGang       // 补杠
+};
+
+struct Meld {
+    MeldType type;
+    int tile;
+};
+
+struct Player {
+    TileCount hand{};
+    int missingSuit = -1;
+    vector<Meld> fixedMelds;
+};
+
+using Players = array<Player, 4>;
+
+int DPstandardShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles, int fixedMeldCount);
 int DPsevenPairsShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles);
-int calculateShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles);
-vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten, const TileCount& visibleTiles);
+int calculateShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles, int fixedMeldCount);
+vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten, const TileCount& visibleTiles, int fixedMeldCount);
 
 bool isMissingSuitClear(const TileCount& tiles, int missingSuit) { //缺牌是否打完
     const int First = missingSuit * 9;
@@ -45,7 +67,7 @@ int countRemainingTiles(const TileCount& tiles, const vector<int>& remainingTile
     return sum;
 }
 
-vector<DiscardOption> getDiscardOptions(TileCount tiles, int missingSuit, TileCount visibleTiles) { //打出一张牌对应的听牌信息
+vector<DiscardOption> getDiscardOptions(TileCount tiles, int missingSuit, TileCount visibleTiles, int fixedMeldCount) { //打出一张牌对应的听牌信息
     vector<DiscardOption> options;
     const bool cleared = isMissingSuitClear(tiles, missingSuit);
     for (int i = 0; i < TILE_TYPES; i++) {
@@ -53,8 +75,8 @@ vector<DiscardOption> getDiscardOptions(TileCount tiles, int missingSuit, TileCo
         if (!cleared && i / 9 != missingSuit) continue;
         tiles[i]--;
         visibleTiles[i]++;
-        auto shanten = calculateShanten(tiles, missingSuit, visibleTiles);
-        auto effectiveTiles = getEffectiveTiles(tiles, missingSuit, shanten, visibleTiles);
+        auto shanten = calculateShanten(tiles, missingSuit, visibleTiles, fixedMeldCount);
+        auto effectiveTiles = getEffectiveTiles(tiles, missingSuit, shanten, visibleTiles, fixedMeldCount);
         tiles[i]++;
         visibleTiles[i]--;
         options.push_back({i, shanten, effectiveTiles, countRemainingTiles(tiles, effectiveTiles, visibleTiles)});
@@ -122,18 +144,19 @@ bool isValidHand(const TileCount& tiles) { //手牌是否有效
 }
 
 
-int calculateShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles) {
-    return min(DPstandardShanten(tiles, missingSuit, visibleTiles),
+int calculateShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles, int fixedMeldCount) {
+    if (fixedMeldCount != 0) return DPstandardShanten(tiles, missingSuit, visibleTiles, fixedMeldCount);
+    return min(DPstandardShanten(tiles, missingSuit, visibleTiles, fixedMeldCount),
                DPsevenPairsShanten(tiles, missingSuit, visibleTiles));
 }
 
-vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten, const TileCount& visibleTiles) {
+vector<int> getEffectiveTiles(TileCount tiles, const int missingSuit, const int shanten, const TileCount& visibleTiles, int fixedMeldCount) {
     vector<int> result;
     for (int i = 0; i < TILE_TYPES; i++) {
         if (i / 9 == missingSuit) continue;
         if (tiles[i] + visibleTiles[i] >= 4) continue;
         tiles[i]++;
-        if (calculateShanten(tiles, missingSuit, visibleTiles) < shanten) result.push_back(i);
+        if (calculateShanten(tiles, missingSuit, visibleTiles, fixedMeldCount) < shanten) result.push_back(i);
         tiles[i]--;
     }
     return result;
@@ -163,7 +186,7 @@ int DPsevenPairsShanten(const TileCount& tiles, int missingSuit, const TileCount
     return draws == INF ? INF : draws - 1;
 }
 
-int DPstandardShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles) {
+int DPstandardShanten(const TileCount& tiles, int missingSuit, const TileCount& visibleTiles, int fixedMeldCount) {
     constexpr int INF = 100;
     int dp[TILE_TYPES + 1][5][2][5][5];
 
@@ -174,7 +197,7 @@ int DPstandardShanten(const TileCount& tiles, int missingSuit, const TileCount& 
                     for (int& value : a)
                         value = INF;
 
-    dp[0][0][0][0][0] = -1;
+    dp[0][fixedMeldCount][0][0][0] = -1;
 
     for (int i = 0; i < TILE_TYPES; i++) {
         for (int meld = 0; meld <= 4; meld++) {
@@ -210,42 +233,109 @@ int DPstandardShanten(const TileCount& tiles, int missingSuit, const TileCount& 
     return dp[TILE_TYPES][4][1][0][0];
 }
 
+vector<int> buildWall() {
+    vector<int> wall;
+
+    // 创建108张牌
+    for (int i = 0; i < TILE_TYPES; i++) {
+        for (int j = 0; j < 4; j++) {
+            wall.push_back(i);
+        }
+    }
+
+    return wall;
+}
+
+void shuffleWall(vector<int>& wall, mt19937& rng) {
+    shuffle(wall.begin(), wall.end(), rng);
+}
+
+void dealHands(vector<int>& wall, Players& players) {
+
+    for (int i = 1; i <= 13; i++) {
+        for (int j = 0; j < 4; j++) {
+            int tile = wall.back();
+            wall.pop_back();
+            players[j].hand[tile]++;
+        }
+    }
+}
+
+int chooseMissingSuit(const TileCount& hand, const TileCount& visibleTiles) {
+    int bestSuit = 0;
+    int bestShanten = 100;
+    int bestCount = 14;
+
+    for (int suit = 0; suit < 3; suit++) {
+        // 计算向听数
+        int shanten = calculateShanten(hand, suit, visibleTiles, 0);
+        // 统计当前花色的张数
+        int count = accumulate(hand.begin() + 9 * suit, hand.begin() + 9 * (suit + 1), 0);
+        // 判断是否更新最优方案
+        if (bestShanten > shanten || (bestShanten == shanten && bestCount > count)) {
+            bestShanten = shanten;
+            bestCount = count;
+            bestSuit = suit;
+        }
+    }
+
+    return bestSuit;
+}
+
+void chooseAllMissingSuits(Players& players, const TileCount& visibleTiles) {
+    for (auto& player : players) {
+        // 在这里调用之前写好的 chooseMissingSuit
+        player.missingSuit = chooseMissingSuit(player.hand, visibleTiles);
+    }
+}
+
 int main() {
-    string input;
-    int missingSuit;
+    // mt19937 rng(42);
 
-    cout << "请输入手牌: ";
-    cin >> input;
-    cout << "请输入定缺花色 (0万 1条 2筒): ";
-    cin >> missingSuit;
+    // auto wall = buildWall();
+    // shuffleWall(wall, rng);
 
-    if (missingSuit < 0 || missingSuit > 2) {
-        cout << "定缺花色错误\n";
-        return 1;
-    }
+    // PlayerHands hands{};
+    // dealHands(wall, hands);
 
-    auto result = parseHand(input);
-    if (!result) {
-        cout << "手牌格式错误\n";
-        return 2;
-    }
-    TileCount tiles = *result;
-    TileCount visibleTiles{};
+    // cout << wall.size() << endl;
+    // cout << hands[0].size() << endl;
 
-    if (!isValidHand(tiles)) {
-        cout << "手牌数量错误\n";
-        return 3;
-    }
+    // string input;
+    // int missingSuit;
 
-    if (calculateShanten(tiles, missingSuit, visibleTiles) == -1) {
-        cout << "可以胡牌\n";
-        return 0;
-    }
+    // cout << "请输入手牌: ";
+    // cin >> input;
+    // cout << "请输入定缺花色 (0万 1条 2筒): ";
+    // cin >> missingSuit;
 
-    auto options = getDiscardOptions(tiles, missingSuit, visibleTiles);
+    // if (missingSuit < 0 || missingSuit > 2) {
+    //     cout << "定缺花色错误\n";
+    //     return 1;
+    // }
 
-    sortOptions(options);
-    printOptions(options);
+    // auto result = parseHand(input);
+    // if (!result) {
+    //     cout << "手牌格式错误\n";
+    //     return 2;
+    // }
+    // TileCount tiles = *result;
+    // TileCount visibleTiles{};
+
+    // if (!isValidHand(tiles)) {
+    //     cout << "手牌数量错误\n";
+    //     return 3;
+    // }
+
+    // if (calculateShanten(tiles, missingSuit, visibleTiles) == -1) {
+    //     cout << "可以胡牌\n";
+    //     return 0;
+    // }
+
+    // auto options = getDiscardOptions(tiles, missingSuit, visibleTiles);
+
+    // sortOptions(options);
+    // printOptions(options);
 
     return 0;
 }

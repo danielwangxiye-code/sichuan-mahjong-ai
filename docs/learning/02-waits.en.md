@@ -2,11 +2,13 @@
 
 [← Winning hands](01-win.en.md) · [Learning index](../learning.en.md) · [简体中文](02-waits.md) · [Discard choice →](03-discard.en.md)
 
+> The source links and terminal examples on this page use the [Step 3 interactive version](../../README.en.md#cli). [Step 4](04-simulation.en.md) adds four players and a fixed meld count.
+
 **Question**　Remove `4w` from the winning hand in Step 1. That leaves `1112399w123789p`, with bamboo still chosen as the suit to clear. Which draws complete this hand?
 
 **Result**　Three tile types win, `1w`, `4w` and `9w`. Together they account for an estimated seven copies.
 
-> This page keeps the original [`getWinningTiles`](../../win/main.cpp#L391-L401) exercise. At zero shanten, [`getEffectiveTiles`](../../win/main.cpp#L130-L140) now lists the winning draws. The command line requires 14 tiles. To reproduce the result in the terminal, use [the Step 3 input](03-discard.en.md#rank) and read the row for discarding `5w`.
+> This page keeps the original [`getWinningTiles`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L391-L401) exercise. At zero shanten, [`getEffectiveTiles`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L130-L140) now lists the winning draws. The command line requires 14 tiles. To reproduce the result in the terminal, use [the Step 3 input](03-discard.en.md#rank) and read the row for discarding `5w`.
 
 <a name="draw"></a>
 
@@ -24,7 +26,7 @@ if (tiles[i] + visibleTiles[i] < 4) {
 
 `getWinningTiles` takes `TileCount tiles` by value for trial draws and reads exposed tiles through `const TileCount& visibleTiles`. The copy is made once when the function starts. Each iteration uses that same copy. Without the last line, testing `1w` would give a 14-tile hand and the next iteration would test `2w` with 15 tiles.
 
-The number of winning draws varies, so I return a `vector<int>`. Each `push_back(i)` stores a tile index. The example returns `{0, 3, 8}`, which [`tileToString`](../../win/main.cpp#L76-L78) converts into tile names.
+The number of winning draws varies, so I return a `vector<int>`. Each `push_back(i)` stores a tile index. The example returns `{0, 3, 8}`, which [`tileToString`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L76-L78) converts into tile names.
 
 <a name="count"></a>
 
@@ -38,7 +40,7 @@ Keep the two dot sequences `123p + 789p` fixed and look at the characters. Every
 | `4w` | `111w + 234w + 99w` | 0 | 4 |
 | `9w` | `123w + 999w + 11w` | 2 | 2 |
 
-`winningTiles.size()` counts three distinct types. [`countRemainingTiles`](../../win/main.cpp#L40-L46) adds their estimated remaining copies to get `1 + 4 + 2 = 7`. The table assumes no earlier exposed tiles. In a direct function test, setting `visibleTiles[3]` to 1 accounts for one previously discarded `4w`, bringing the total to six. With all four exposed, only `1w` and `9w` remain, for a total of three copies.
+`winningTiles.size()` counts three distinct types. [`countRemainingTiles`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L40-L46) adds their estimated remaining copies to get `1 + 4 + 2 = 7`. The table assumes no earlier exposed tiles. In a direct function test, setting `visibleTiles[3]` to 1 accounts for one previously discarded `4w`, bringing the total to six. With all four exposed, only `1w` and `9w` remain, for a total of three copies.
 
 The meaning of a range-based loop depends on its container. Each element of `TileCount` is a count. Each element of `winningTiles` is an index, so it makes sense to use it to look up a count.
 
@@ -76,7 +78,7 @@ The original DFS grouped three copies of `1w` into a triplet and left a single `
 
 Take `11119w123456789t` with dots as the missing suit. Discarding `9w` leaves the exhausted wait above. Discarding `1w` leaves a live wait for `9w`. One legal discard with at least one available winning draw is enough.
 
-In the original version I extracted this loop into [`canDiscardToTenpai`](../../win/main.cpp#L253-L268). After filtering discards by the missing-suit rule, it runs the following steps.
+In the original version I extracted this loop into [`canDiscardToTenpai`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L253-L268). After filtering discards by the missing-suit rule, it runs the following steps.
 
 ```cpp
 tiles[i]--;
@@ -89,7 +91,7 @@ if (ready) return true;
 
 Passing both arrays by value protects the caller. Restoring them protects the next iteration. The inner function `getWinningTiles` only reads the exposed tiles, so it can take the updated copy by const reference.
 
-Today [`getDiscardOptions`](../../win/main.cpp#L48-L63) calculates shanten for each legal discard. Any zero score means that discard leaves a ready hand. The old `canDiscardToTenpai` remains in a comment.
+Today [`getDiscardOptions`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L48-L63) calculates shanten for each legal discard. Any zero score means that discard leaves a ready hand. The old `canDiscardToTenpai` remains in a comment.
 
 Try `calculateShanten` with `1119w123456789t` and clear dots. With two visible copies of `9w` the last copy wins, so shanten is 0. With three visible copies all four are accounted for and shanten rises to 1.
 

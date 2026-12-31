@@ -1,6 +1,8 @@
 # Step 3 continued · Standard-hand DP and lambdas
 
-[← The hand with two groups of four](03-discard.en.md#cases) · [Learning index](../learning.en.md) · [简体中文](03-standard-dp.md) · [Source](../../win/main.cpp#L166-L211)
+[← The hand with two groups of four](03-discard.en.md#cases) · [Learning index](../learning.en.md) · [简体中文](03-standard-dp.md) · [Source](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L166-L211)
+
+> The source links and terminal examples on this page use the [Step 3 interactive version](../../README.en.md#cli). [Step 4](04-simulation.en.md) adds four players and a fixed meld count.
 
 **How many copies would a winning hand need?** The old DFS could split four copies of `1w` into a triplet and a single tile, then wait for a fifth copy. This time I build a target hand one tile type at a time. Copies already in hand are free. I count the copies I still need and reject any target that needs more than are available.
 
@@ -29,7 +31,7 @@ One solution is `345w + 345w + 456w + 567w + 99w`. Two sequences starting at `3w
 
 At `6w` the two `345w` sequences are complete. We need the end of `456w` and the middle of `567w`. That explains the shift from `(a, b)` to `(b, c)`. At `9w` we choose the pair.
 
-The [state table](../../win/main.cpp#L166-L185) `dp[i][meld][pair][a][b]` stores the minimum cost of reaching each state after processing `i` tile types. Cost is the number of missing copies accumulated so far minus one. [Section 3.12](#score) explains the offset.
+The [state table](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L166-L185) `dp[i][meld][pair][a][b]` stores the minimum cost of reaching each state after processing `i` tile types. Cost is the number of missing copies accumulated so far minus one. [Section 3.12](#score) explains the offset.
 
 | Index | Meaning | Range |
 | --- | --- | --- |
@@ -53,7 +55,7 @@ int need = max(0, required - tiles[i]);
 
 `required` counts the copies in the target. `need` counts the extra copies to draw. The row for `5w` needs four copies. With three in hand I need one more. If one is visible, only `4 - 3 - 1 = 0` are available and I reject this choice. Surplus tiles can be discarded, so `need` never drops below zero.
 
-[Pruning and updates](../../win/main.cpp#L184-L203) follow five checks.
+[Pruning and updates](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L184-L203) follow five checks.
 
 1. Skip `current == INF`. No path has reached this state.
 2. At ranks 8 and 9 only `c == 0` is legal. They can still complete `789`. Preventing new starts here also keeps sequences inside one suit.
@@ -117,13 +119,13 @@ The last draw wins. Needing one more tile means the hand is ready, so its shante
 
 | Method | Initial state | Final result |
 | --- | --- | --- |
-| [Seven pairs](../../win/main.cpp#L142-L164) | `dp[0][0] = 0` | Return `draws - 1` if reachable, otherwise `INF`. |
-| [Standard hand](../../win/main.cpp#L166-L211) | `dp[0][0][0][0][0] = -1` | Return `dp[27][4][1][0][0]` directly. |
+| [Seven pairs](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L142-L164) | `dp[0][0] = 0` | Return `draws - 1` if reachable, otherwise `INF`. |
+| [Standard hand](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L166-L211) | `dp[0][0][0][0][0] = -1` | Return `dp[27][4][1][0][0]` directly. |
 
 The target has four sets, one pair and no unfinished sequences. Every reachable path starts at −1. Untouched cells stay at `INF`, which saves a check **at the return statement**. The transition loop still uses `if (current == INF) continue;`.
 
-[`calculateShanten`](../../win/main.cpp#L125-L128) takes the lower of the two scores. For a validated 14-tile hand, a score of −1 means some legal target needs no extra tiles. [`main` checks that score directly](../../win/main.cpp#L240-L243). With 13 tiles at zero shanten, the [improving draws](../../win/main.cpp#L130-L140) are exactly the winning draws that lower the score to −1. The DFS and wait checks remain as [commented examples](../../win/main.cpp#L253-L402).
+[`calculateShanten`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L125-L128) takes the lower of the two scores. For a validated 14-tile hand, a score of −1 means some legal target needs no extra tiles. [`main` checks that score directly](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L240-L243). With 13 tiles at zero shanten, the [improving draws](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L130-L140) are exactly the winning draws that lower the score to −1. The DFS and wait checks remain as [commented examples](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L253-L402).
 
 **Local checks**　I independently enumerated standard winning hands with four sets and a pair across the two allowed suits and counted missing copies for each target. The DP agreed on 18 selected cases and 5,000 randomized hands with visible tiles. In 810 of the random cases no standard hand was reachable. Win checks also agreed with the original `canWin` on 10,000 hands.
 
-[← Back to 3.8](03-discard.en.md#cases) · [Learning index](../learning.en.md) · [Next · Build the wall and deal →](../../README.en.md#next)
+[← Back to 3.8](03-discard.en.md#cases) · [Learning index](../learning.en.md) · [Step 4 · Build the wall and deal →](04-simulation.en.md)

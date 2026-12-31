@@ -2,13 +2,52 @@
 
 [简体中文](README.md) · **English** · [C++ learning notes](docs/learning.en.md) · [Source](win/main.cpp)
 
-**Step 3 of 8 · Discard choice complete for hands with no declared sets**　Given 14 tiles and the suit to clear, the program checks for a win. If the hand has yet to win, it ranks each legal discard by shanten and improving draws.
+**Step 4 of 8 · Four-player simulation**　[Sections 4.1–4.7 are complete](docs/learning/04-simulation.en.md). The code can build and shuffle the wall, deal four hands, choose a suit to clear and evaluate a hand with declared sets. [Resume at 4.8.1, drawing a tile](#next).
 
-This project follows my transition from competitive programming to building a C++ application. Both [standard hands](docs/learning/03-standard-dp.en.md#standard-dp) and [seven pairs](docs/learning/03-discard.en.md#seven-pairs) now use dynamic programming (DP). Both calculations exclude the missing suit and check how many copies are available. This resolves [the hand that showed one shanten with no improving draws](docs/learning/03-discard.en.md#cases).
+| What works | Local check |
+| --- | --- |
+| [Build, shuffle and deal](docs/learning/04-simulation.en.md#wall) | Four players receive 13 tiles each. The wall holds 56, with exactly four of each type across all hands and the wall. |
+| [Choose the missing suit](docs/learning/04-simulation.en.md#choice) | For `68w22345688t159p`, clearing dots gives 3 shanten. Clearing the shorter suit, characters, gives 4. |
+| [Account for declared sets](docs/learning/04-simulation.en.md#melds) | With bamboo cleared and a pung or kong of `9w` already declared, `123456w55789p` scores −1, a win. |
 
-## Quick start
+## Build status
 
-From the repository root, run the following command with Make, `clang++` and a standard library that supports C++20 `<format>`.
+Run `make` in the repository root with Make, `clang++` and a C++20 standard library supporting `<format>`. [The current `main`](win/main.cpp#L292-L341) exits silently. I tested the functions separately. Playing a full round and declaring sets during play are still ahead. The [Step 3 command-line analyzer](#cli) remains available for interactive examples.
+
+<a name="next"></a>
+
+## Next up · 4.8.1 Drawing a tile
+
+The next exercise is [`optional<int> drawTile(vector<int>& wall, Player& player)`](docs/learning/04-simulation.en.md#draw). The dealer's first draw should leave 55 tiles in the wall and 14 in hand. An empty wall should leave the hand unchanged.
+
+## [Learning notes by step](docs/learning.en.md)
+
+| Step | Question | Topics |
+| --- | --- | --- |
+| [1 · Winning hands](docs/learning/01-win.en.md) | Can I win if I draw `4w`? | Tile counts, references, parsing, DFS and backtracking |
+| [2 · Winning draws](docs/learning/02-waits.en.md) | Take out `4w`. How do three winning draws give seven copies? | Draw enumeration, visible tiles and available copies |
+| [3 · Discard choice](docs/learning/03-discard.en.md) | What should I discard if I draw `5w` instead? | Missing suit, seven-pairs DP, improving draws and sorting |
+| [3 continued · Standard-hand DP](docs/learning/03-standard-dp.en.md) | How do I count copies of `5w` shared across overlapping sequences? | Five state variables, pruning and [lambda captures](docs/learning/03-standard-dp.en.md#lambda) |
+| [4 · Four-player simulation](docs/learning/04-simulation.en.md) | How can I reproduce a deal and account for a pung or a kong? | Random engines, references, `enum class`, DP initialization and linking |
+
+## Eight-step roadmap
+
+| Step | Goal | Status |
+| --- | --- | --- |
+| 1 · Winning hands | Check standard hands, seven pairs and the missing suit. | A shanten of −1 identifies a win. |
+| 2 · Winning draws | Try all 27 tile types and skip those with four known copies. | Lists winning draws and estimated copies left. |
+| 3 · Discard choice | Take a win when available. Otherwise, compare legal discards. | Both hand types use DP. The case with two groups of four matching tiles is fixed. |
+| 4 · Local simulation | Run a complete game with four random players and reproduce it using a fixed seed. | 4.1–4.7 complete. Next up is the first draw. |
+| 5 · Rule-based player | Record only what the player can see and the discard it chooses. Split training and test data by whole games. | Planned |
+| 6 · Imitation learning | Train a small classifier in Python and restrict its choices to tiles in hand. | Planned |
+| 7 · Head-to-head evaluation | Rotate seats across the same starting deals and compare average scores or win rates. | Planned |
+| 8 · Self-play | Learn from game outcomes and compare against the baseline on held-out games. | Planned |
+
+<a name="cli"></a>
+
+## Run the interactive Step 3 analyzer
+
+[Download the Step 3 source ZIP](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/archive/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306.zip) and unzip it. From the extracted directory containing the root [Makefile](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/Makefile), run
 
 ```sh
 make run
@@ -37,29 +76,8 @@ After discarding `5w`, any of three draws wins immediately, with an estimated `1
 
 For each tile type, the estimate is `4 - copies in hand - visible copies`. A simulated discard moves one copy from the hand to `visibleTiles`. The command line starts with no exposed tiles and accepts only the hand and suit number. It does not read prior discards or other players’ exposed sets.
 
-## [Learning notes by step](docs/learning.en.md)
-
-| Step | Question | Topics |
-| --- | --- | --- |
-| [1 · Winning hands](docs/learning/01-win.en.md) | Can I win if I draw `4w`? | Tile counts, references, parsing, DFS and backtracking |
-| [2 · Winning draws](docs/learning/02-waits.en.md) | Take out `4w`. How do three winning draws give seven copies? | Draw enumeration, visible tiles and available copies |
-| [3 · Discard choice](docs/learning/03-discard.en.md) | What should I discard if I draw `5w` instead? | Missing suit, seven-pairs DP, improving draws and sorting |
-| [3 continued · Standard-hand DP](docs/learning/03-standard-dp.en.md) | How do I count copies of `5w` shared across overlapping sequences? | Five state variables, pruning and [lambda captures](docs/learning/03-standard-dp.en.md#lambda) |
-
-## Eight-step roadmap
-
-| Step | Goal | Status |
-| --- | --- | --- |
-| 1 · Winning hands | Check standard hands, seven pairs and the missing suit. | A shanten of −1 identifies a win. |
-| 2 · Winning draws | Try all 27 tile types and skip those with four known copies. | Lists winning draws and estimated copies left. |
-| 3 · Discard choice | Take a win when available. Otherwise, compare legal discards. | Both hand types use DP. The case with two groups of four matching tiles is fixed. |
-| 4 · Local simulation | Run a complete game with four random players and reproduce it using a fixed seed. | Next up are the wall, shuffle and deal. |
-| 5 · Rule-based player | Record only what the player can see and the discard it chooses. Split training and test data by whole games. | Planned |
-| 6 · Imitation learning | Train a small classifier in Python and restrict its choices to tiles in hand. | Planned |
-| 7 · Head-to-head evaluation | Rotate seats across the same starting deals and compare average scores or win rates. | Planned |
-| 8 · Self-play | Learn from game outcomes and compare against the baseline on held-out games. | Planned |
-
-## Examples to try
+<details>
+<summary>More Step 3 examples and expected output</summary>
 
 Enter the hand and suit number on separate lines for each run.
 
@@ -77,12 +95,6 @@ Enter the hand and suit number on separate lines for each run.
 | `111112345w23456t` | 2 | Invalid tile count |
 | `123456789w22345t` | 5 | Invalid suit number |
 
-<a name="next"></a>
+Two [input validation cases](docs/learning/01-win.en.md#cases) remain open.
 
-## Next up · Step 4 begins with the deal
-
-1. Write `vector<int> buildWall()` to put four copies of each index from 0 through 26 into an ordered wall of 108 tiles.
-2. Seed `std::mt19937` with a fixed value and shuffle with `std::shuffle`. Repeating the run with the same build and seed should reproduce the deal.
-3. Deal 13 tiles to each of four players. Before the dealer's first draw, the wall should hold `108 - 4 × 13 = 56` tiles. Count the hands and wall together and check that each type still occurs exactly four times.
-
-Two [input validation cases](docs/learning/01-win.en.md#cases) also remain open.
+</details>

@@ -2,6 +2,8 @@
 
 [← 听牌](02-waits.md) · [学习目录](../learning.md) · [English](03-discard.en.md) · [普通胡 DP 与 Lambda →](03-standard-dp.md)
 
+> 本页的源码行号和终端牌例对应[第 3 步交互版本](../../README.md#cli)。[第 4 步](04-simulation.md)开始引入四名玩家和已完成的面子数。
+
 **问题**　手里是第 2 步的 `1112399w123789p`，定缺条。现在摸到五万，该打哪张？
 
 <a name="rank"></a>
@@ -29,7 +31,7 @@
 
 ## 3.2　如何把判胡 DFS 改成求最小向听数？
 
-[旧版判胡 DFS](../../win/main.cpp#L337-L373) ｜ [旧版向听数 DFS](../../win/main.cpp#L279-L333) ｜ [现版普通胡 DP](03-standard-dp.md#standard-dp)
+[旧版判胡 DFS](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L337-L373) ｜ [旧版向听数 DFS](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L279-L333) ｜ [现版普通胡 DP](03-standard-dp.md#standard-dp)
 
 判胡只要找到一条能拆完的路径。向听数搜索要比较各种拆法，所以每层记录最小值，最后 `return minimum;`。我曾经只更新了局部变量，忘记把结果返回给上一层，编译器的 `-Wreturn-type` 抓住了这个错误。
 
@@ -41,7 +43,7 @@
 | `meld + taatsu == 4` | 继续搜索，剩下的牌里可能还有将牌 |
 | 牌已拆完 | 用 `8 - 2 * meld - taatsu - pair` 评价这次拆分 |
 
-`meld` 记录面子数，`taatsu` 记录搭子数，`pair` 只记录是否选了将牌。后来遇到[两组四张同牌的反例](#cases)，才发现只数面子和搭子会漏掉牌的余量。现在 [`calculateShanten`](../../win/main.cpp#L125-L128) 取普通胡 DP 和[七对 DP](#seven-pairs) 的较小值。两套算法都在转移时检查定缺和余量。
+`meld` 记录面子数，`taatsu` 记录搭子数，`pair` 只记录是否选了将牌。后来遇到[两组四张同牌的反例](#cases)，才发现只数面子和搭子会漏掉牌的余量。现在 [`calculateShanten`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L125-L128) 取普通胡 DP 和[七对 DP](#seven-pairs) 的较小值。两套算法都在转移时检查定缺和余量。
 
 **漏一个分支就会改变结论。** 试着拆 `123456789w1377t`。三组万子顺子和一对七条以外还剩一条、三条。漏掉嵌张搭子时算出一向听，补上后得到零向听，正好听二条。
 
@@ -49,7 +51,7 @@
 
 ## 3.3　手里有四张一万，打掉一张后为什么不能再摸到一万？
 
-[生成弃牌方案](../../win/main.cpp#L48-L63) ｜ [枚举有效进张](../../win/main.cpp#L130-L140)
+[生成弃牌方案](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L48-L63) ｜ [枚举有效进张](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L130-L140)
 
 输入 `11112223w134789t`，定缺筒。我原先只检查弃牌后的 13 张手牌。打一万后手里剩三张，于是程序又把一万列为了有效进张。现在我用 `visibleTiles` 记录手牌以外已经看见的牌。
 
@@ -76,7 +78,7 @@ visibleTiles[i]--;
 
 ## 3.4　怎么写比较函数，再把结果排成表格？
 
-[比较函数和输出](../../win/main.cpp#L65-L92)
+[比较函数和输出](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L65-L92)
 
 `struct DiscardOption` 把弃牌编号、向听数、有效进张列表、剩余张数放在一起。`vector<DiscardOption>` 保存所有合法方案。遍历时用 `const auto&`，避免每轮都复制结构体里的 `vector`。
 
@@ -108,7 +110,7 @@ cout << format("{:<8}{:^8}{:>10}  {}\n", "5万", 0, 7, "1万 4万 9万");
 
 [根目录 Makefile](../../Makefile) 把任务交给 [win/Makefile](../../win/Makefile)。`make` 编译，`make run` 编译并运行。程序在 `cin` 等待输入时会停下来，所以后来给手牌和定缺都加了提示。
 
-- **声明顺序**　`calculateShanten` 在七对 DP 定义之前调用它，因此要先写[前向声明](../../win/main.cpp#L26-L29)。新增 `visibleTiles` 参数时，需要一起核对声明（declaration）、定义（definition）和调用（call）。
+- **声明顺序**　`calculateShanten` 在七对 DP 定义之前调用它，因此要先写[前向声明](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L26-L29)。新增 `visibleTiles` 参数时，需要一起核对声明（declaration）、定义（definition）和调用（call）。
 - **编译器与编辑器**　有一次 Clang 编译通过，VS Code 却不认识 `optional` 和 `nullopt`。Makefile 已用 `-std=c++20`，把本地 C/C++ 扩展的 `C_Cpp.default.cppStandard` 也设成 `c++20` 后，三处红线消失了。
 - **检查警告**　我用 `make -B` 强制重编。`-Wall -Wextra` 帮我发现了未使用的变量、漏写的返回值，以及混用 `&&` 和 `||` 时容易看错的筛选条件。
 
@@ -137,7 +139,7 @@ int result = max(shanten, lowerBound);
 
 ## 3.7　七对为什么要从数对子改成动态规划？
 
-[原来的计数公式](../../win/main.cpp#L271-L277) ｜ [现在使用的七对 DP](../../win/main.cpp#L142-L164)
+[原来的计数公式](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L271-L277) ｜ [现在使用的七对 DP](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L142-L164)
 
 手里是 `11224455w77889t`，定缺筒。已经有六对，单张九条看起来只差一张。若另外三张九条都已经公开，就要换个目标。比如再摸两张一万，把四张一万算成两对。用公开牌数组实测，七对向听数从 **0 变成 1**。
 

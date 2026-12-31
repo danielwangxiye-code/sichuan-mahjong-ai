@@ -2,9 +2,9 @@
 
 [Project home](../README.en.md) · [简体中文](learning.md) · [Source](../win/main.cpp)
 
-**Progress · Step 3 of 8**　[Standard hands](learning/03-standard-dp.en.md#standard-dp) and [seven pairs](learning/03-discard.en.md#seven-pairs) now share one shanten calculation for checking wins, finding improving draws and comparing discards. [Next up is the first four-player deal](../README.en.md#next).
+**Progress · Step 4 of 8**　[4.1–4.7](learning/04-simulation.en.md) cover the deal, suit choice and evaluating hands with declared sets. [Resume at 4.8.1 with `drawTile`](learning/04-simulation.en.md#draw).
 
-All three steps start from the same 13 tiles, `1112399w123789p`, with bamboo chosen as the suit to clear. The letters `w`, `t` and `p` stand for characters, bamboo and dots.
+The first three steps start from the same 13 tiles, `1112399w123789p`, with bamboo chosen as the suit to clear. The letters `w`, `t` and `p` stand for characters, bamboo and dots.
 
 <a name="hand"></a>
 <a name="reference"></a>
@@ -53,8 +53,26 @@ All three steps start from the same 13 tiles, `1112399w123789p`, with bamboo cho
 - [3.11　Why use a lambda here? What do `[&]` and `return` do?](learning/03-standard-dp.en.md#lambda)
 - [3.12　Why start at −1, and how can shanten tell me when I win?](learning/03-standard-dp.en.md#score)
 
+## [Step 4 · Four-player simulation](learning/04-simulation.en.md)
+
+**What changes when four players share a wall?** Build and deal the wall, make each player’s choice, then account for a pung or kong in the DP.
+
+- [4.1　Why use a vector for the wall and an array for the hand?](learning/04-simulation.en.md#wall)
+- [4.2　How can a fixed seed still produce different deals?](learning/04-simulation.en.md#shuffle)
+- [4.3　How does one tile move from the wall into a player’s hand?](learning/04-simulation.en.md#deal)
+- [4.4　Why does size() still return 27 after dealing?](learning/04-simulation.en.md#counts)
+- [4.5　Should I clear the shortest suit or minimize shanten?](learning/04-simulation.en.md#choice)
+- [4.6　What belongs to a player, and why does an added kong keep the meld count unchanged?](learning/04-simulation.en.md#players)
+- [4.7　Does standard-hand DP need another dimension for declared sets?](learning/04-simulation.en.md#melds)
+
+**Next exercise**
+
+- [4.8.1　What should a draw return when the wall is empty?](learning/04-simulation.en.md#draw)
+
 <a name="cases"></a>
 
 ## Cases to revisit
 
 [Open · Input validation](learning/01-win.en.md#cases) · [Fixed · Waiting for a fifth copy](learning/02-waits.en.md#cases) · [Fixed · Two groups of four matching tiles](learning/03-discard.en.md#cases)
+
+[Fixed · Missing four-parameter definition at link time](learning/04-simulation.en.md#linking) · [Run the Step 3 analyzer](../README.en.md#cli)

@@ -2,11 +2,13 @@
 
 [学习目录](../learning.md) · [English](01-win.en.md) · [下一步 · 听牌 →](02-waits.md)
 
+> 本页的源码行号和终端牌例对应[第 3 步交互版本](../../README.md#cli)。[第 4 步](04-simulation.md)开始引入四名玩家和已完成的面子数。
+
 **问题**　手里有 `1112399w123789p`，定缺条。摸到 4 万，能胡吗？
 
 **结果**　可以。把两张九万留作将牌，剩下的牌刚好拆成 `111万 + 234万 + 123筒 + 789筒`。定缺的条子也已经清空。
 
-> 本页保留第 1 步写的 DFS 和回溯练习。旧函数已注释，现版在 [`main`](../../win/main.cpp#L240-L243) 中用 `calculateShanten(...) == -1` 判胡。[为什么这样判断？](03-standard-dp.md#score)
+> 本页保留第 1 步写的 DFS 和回溯练习。旧函数已注释，第 3 步在 [`main`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L240-L243) 中用 `calculateShanten(...) == -1` 判胡。[为什么这样判断？](03-standard-dp.md#score)
 
 在仓库根目录运行 `make run`，先输入手牌，再输入定缺编号。万、条、筒分别对应 `w / t / p` 和 `0 / 1 / 2`。
 
@@ -21,7 +23,7 @@
 
 ## 1.1　为什么用 27 个计数保存手牌？
 
-[手牌类型与出牌方案](../../win/main.cpp#L9-L24) ｜ [解析手牌](../../win/main.cpp#L94-L113)
+[手牌类型与出牌方案](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L9-L24) ｜ [解析手牌](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L94-L113)
 
 以前打竞赛习惯写 `#include <bits/stdc++.h>`。这次在 Mac 上用 Clang，按实际用途引入 `<array>`、`<vector>`、`<optional>`、`<format>` 等标准头文件。下面的片段沿用项目里的 `using namespace std;`。
 
@@ -56,7 +58,7 @@ for (int count : hand) {
 
 ## 1.2　为什么倒着读字符串？解析失败怎么返回？
 
-[parseHand](../../win/main.cpp#L94-L113) ｜ [main 中的校验](../../win/main.cpp#L213-L243)
+[parseHand](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L94-L113) ｜ [main 中的校验](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L213-L243)
 
 `123w456t` 从右往左读，先看到 `t`，再处理 6、5、4。遇到 `w` 就换成万。用 `type = -1` 标记还没读到花色，像 `123w456` 这种末尾缺花色的输入就能提前退出。
 
@@ -93,7 +95,7 @@ TileCount tiles = *result;
 
 ## 1.3　递归时，什么时候传值，什么时候传引用？
 
-[枚举将牌](../../win/main.cpp#L363-L373) ｜ [判胡 DFS](../../win/main.cpp#L337-L361) ｜ [七对检查](../../win/main.cpp#L375-L383)
+[枚举将牌](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L363-L373) ｜ [判胡 DFS](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L337-L361) ｜ [七对检查](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L375-L383)
 
 我现在先看函数是否要改动调用者的对象，再看是否需要一份副本。
 
@@ -123,7 +125,7 @@ b = 100;
 
 ## 1.4　定缺、七对和普通胡按什么顺序检查？
 
-[第一版判胡入口](../../win/main.cpp#L387-L389) 先检查定缺。若手里还有要打掉的花色，`&&` 的短路求值会直接结束判断。定缺清空后，只要七对和普通胡任一成立就能胡。
+[第一版判胡入口](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L387-L389) 先检查定缺。若手里还有要打掉的花色，`&&` 的短路求值会直接结束判断。定缺清空后，只要七对和普通胡任一成立就能胡。
 
 **七对**只要检查 14 张牌的各个计数是否都是偶数。按本项目规则，四张相同的牌可以算两对。比如 `11224455w778899t`，定缺筒，直接满足七对。
 

@@ -2,11 +2,13 @@
 
 [Learning index](../learning.en.md) · [简体中文](01-win.md) · [Next · Winning draws →](02-waits.en.md)
 
+> The source links and terminal examples on this page use the [Step 3 interactive version](../../README.en.md#cli). [Step 4](04-simulation.en.md) adds four players and a fixed meld count.
+
 **Question**　I hold `1112399w123789p` and have chosen to clear bamboo. Can I win by drawing `4w`?
 
 **Result**　Yes. Keep `99w` as the pair. The remaining tiles form `111w + 234w + 123p + 789p`, and there is no bamboo left.
 
-> This page keeps the original DFS and backtracking exercises. Those functions are now commented out. [`main`](../../win/main.cpp#L240-L243) checks `calculateShanten(...) == -1` for a win. [Why does this work?](03-standard-dp.en.md#score)
+> This page keeps the original DFS and backtracking exercises. Those functions are now commented out. [`main`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L240-L243) checks `calculateShanten(...) == -1` for a win. [Why does this work?](03-standard-dp.en.md#score)
 
 Run `make run` from the repository root. Enter the hand and then the suit to clear. Characters, bamboo and dots use `w / t / p` and suit numbers `0 / 1 / 2`.
 
@@ -21,7 +23,7 @@ The program prints `可以胡牌` (winning hand) and exits. Here is how it gets 
 
 ## 1.1　Why store a hand as 27 counts?
 
-[Types](../../win/main.cpp#L9-L24) · [Parser](../../win/main.cpp#L94-L113)
+[Types](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L9-L24) · [Parser](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L94-L113)
 
 Moving from contest code to Clang on a Mac gave me a reason to learn which headers provide the library features I use. The project includes `<array>`, `<vector>`, `<optional>` and `<format>` directly. The snippets follow the source file's `using namespace std;`.
 
@@ -41,7 +43,7 @@ The index is `suit * 9 + rank - 1`. For example, `5t` goes into slot 13. In `for
 
 ## 1.2　Why parse backwards, and how do I signal a failed parse?
 
-[parseHand](../../win/main.cpp#L94-L113) · [Input checks](../../win/main.cpp#L213-L243)
+[parseHand](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L94-L113) · [Input checks](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L213-L243)
 
 Reading `123w456t` backwards tells me the suit before I reach its digits. A starting suit of `-1` catches a missing final suit marker in `123w456`.
 
@@ -61,7 +63,7 @@ The program then checks for exactly 14 tiles and at most four of each type. A su
 
 ## 1.3　When should a recursive function use a copy or a reference?
 
-[Pair selection](../../win/main.cpp#L363-L373) · [Recursive search](../../win/main.cpp#L337-L361) · [Seven pairs](../../win/main.cpp#L375-L383)
+[Pair selection](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L363-L373) · [Recursive search](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L337-L361) · [Seven pairs](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L375-L383)
 
 | Parameter | Example | Effect |
 | --- | --- | --- |
@@ -89,7 +91,7 @@ Now `a` and `r` both read 30. The pointer follows `b`, so `*p` reads 100. Assign
 
 ## 1.4　In what order do I check the missing suit, seven pairs and a standard win?
 
-The [original win check](../../win/main.cpp#L387-L389) starts with the missing suit. If any of its tiles remain, `&&` short-circuits. Otherwise, seven pairs or a standard winning hand is enough.
+The [original win check](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L387-L389) starts with the missing suit. If any of its tiles remain, `&&` short-circuits. Otherwise, seven pairs or a standard winning hand is enough.
 
 **Seven pairs** requires 14 tiles with all counts even. This project counts four identical tiles as two pairs. For example, `11224455w778899t` wins with dots as the missing suit.
 

@@ -2,6 +2,8 @@
 
 [← Winning draws](02-waits.en.md) · [Learning index](../learning.en.md) · [简体中文](03-discard.md) · [Standard-hand DP and lambdas →](03-standard-dp.en.md)
 
+> The source links and terminal examples on this page use the [Step 3 interactive version](../../README.en.md#cli). [Step 4](04-simulation.en.md) adds four players and a fixed meld count.
+
 **Question**　I hold the Step 2 hand, `1112399w123789p`, with bamboo as the missing suit. If I draw `5w`, what should I discard?
 
 <a name="rank"></a>
@@ -29,7 +31,7 @@ Run `make run` and enter these two lines.
 
 ## 3.2　How does a yes-or-no DFS become a search for minimum shanten?
 
-[Original win DFS](../../win/main.cpp#L337-L373) · [Original shanten DFS](../../win/main.cpp#L279-L333) · [Current standard-hand DP](03-standard-dp.en.md#standard-dp)
+[Original win DFS](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L337-L373) · [Original shanten DFS](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L279-L333) · [Current standard-hand DP](03-standard-dp.en.md#standard-dp)
 
 A win check can return as soon as one decomposition works. The shanten search keeps the best score across branches. I once updated that score but forgot to return it to the caller. The compiler caught it with `-Wreturn-type`.
 
@@ -41,7 +43,7 @@ The seven choices are a triplet, a sequence, a pair kept as a partial set, two a
 | `meld + taatsu == 4` | Keep going. The remaining tiles might still supply the final pair. |
 | No tiles left | Score the decomposition as `8 - 2 * meld - taatsu - pair`. |
 
-Here `meld` counts complete sets, `taatsu` counts partial sets and `pair` records whether the final pair is reserved. The [hand with two groups of four matching tiles](#cases) showed that counting sets and partial sets alone can miss the limit on available copies. [`calculateShanten`](../../win/main.cpp#L125-L128) now takes the lower of the standard-hand and [seven-pairs DP](#seven-pairs) scores. Both check the missing suit and the available copies during each transition.
+Here `meld` counts complete sets, `taatsu` counts partial sets and `pair` records whether the final pair is reserved. The [hand with two groups of four matching tiles](#cases) showed that counting sets and partial sets alone can miss the limit on available copies. [`calculateShanten`](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L125-L128) now takes the lower of the standard-hand and [seven-pairs DP](#seven-pairs) scores. Both check the missing suit and the available copies during each transition.
 
 One missing branch changed the answer for `123456789w1377t`. Three sequences and a pair leave `13t`. Recognizing that gap brings the hand from an incorrect score of 1 to 0. Drawing `2t` wins.
 
@@ -49,7 +51,7 @@ One missing branch changed the answer for `123456789w1377t`. Three sequences and
 
 ## 3.3　If I hold four copies of 1w and discard one, why can’t I draw another?
 
-[Discard options](../../win/main.cpp#L48-L63) · [Improving draws](../../win/main.cpp#L130-L140)
+[Discard options](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L48-L63) · [Improving draws](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L130-L140)
 
 Enter `11112223w134789t` and clear dots. My first version checked only the 13 tiles left after a discard. It saw three copies of `1w` and listed a fourth as an improving draw. I now use `visibleTiles` to track known copies outside the hand.
 
@@ -76,7 +78,7 @@ The CLI initializes all visible counts to zero and tracks the discard being simu
 
 ## 3.4　How do I sort and print the options?
 
-[Sorting and formatting](../../win/main.cpp#L65-L92)
+[Sorting and formatting](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L65-L92)
 
 `DiscardOption` groups a discard, its shanten, its improving draws and their remaining count. A `vector<DiscardOption>` holds all options. Iterating with `const auto&` avoids copying the nested vector on every pass.
 
@@ -108,7 +110,7 @@ cout << format("{:<8}{:^8}{:>10}  {}\n", "5万", 0, 7, "1万 4万 9万");
 
 The [root Makefile](../../Makefile) delegates to [win/Makefile](../../win/Makefile). I use `make` to build and `make run` to build and run. Adding prompts made it clear when `cin` was waiting for input.
 
-- **Forward declarations** let `calculateShanten` call the seven-pairs DP before its definition. When adding `visibleTiles`, I needed to check the [declarations](../../win/main.cpp#L26-L29), function definitions and calls together.
+- **Forward declarations** let `calculateShanten` call the seven-pairs DP before its definition. When adding `visibleTiles`, I needed to check the [declarations](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L26-L29), function definitions and calls together.
 - **Editor settings** are separate from the build. Clang accepted `optional` and `nullopt` while VS Code reported three errors. Matching the local extension's `C_Cpp.default.cppStandard` to the Makefile's C++20 setting cleared them.
 - **Warnings** helped catch an unused variable, a missing return and a hard-to-read mix of `&&` and `||`. I use `make -B` for a fresh build with `-Wall -Wextra`.
 
@@ -137,7 +139,7 @@ The conditional operator `? :` selects the bound. One turn can improve the shape
 
 ## 3.7　Why switch from counting pairs to dynamic programming?
 
-[Original count](../../win/main.cpp#L271-L277) · [Seven-pairs DP in use](../../win/main.cpp#L142-L164)
+[Original count](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L271-L277) · [Seven-pairs DP in use](https://github.com/danielwangxiye-code/sichuan-mahjong-ai/blob/2ae12fc3d5dfe710c3a6e33e92a5cb2bbb65a306/win/main.cpp#L142-L164)
 
 Take `11224455w77889t` with dots cleared. The hand has six pairs and a single `9t`. With the other three copies of `9t` exposed, I need a different target. For example, two more copies of `1w` turn the four copies into two pairs. In a direct test, adding the three exposed tiles raised seven-pairs shanten **from 0 to 1**.
 
